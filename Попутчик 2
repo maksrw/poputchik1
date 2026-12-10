@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Попутчик — аналог такси</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Segoe UI', Roboto, sans-serif; overflow: hidden; background: #f0f2f5; }
+  .auth-screen { position: fixed; inset: 0; z-index: 3000; background: linear-gradient(160deg, #ffbe0b 0%, #fb5607 100%); display: flex; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.4s, transform 0.4s; }
+  .auth-screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.05); display: none; }
+  .auth-card { background: #fff; border-radius: 28px; padding: 32px 24px; max-width: 400px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes cardIn { from { transform: translateY(30px) scale(0.95); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+  .auth-logo { font-size: 56px; text-align: center; margin-bottom: 8px; }
+  .auth-title { font-size: 24px; font-weight: 900; color: #1a1a2e; text-align: center; margin-bottom: 6px; }
+  .auth-sub { font-size: 14px; color: #888; text-align: center; margin-bottom: 24px; line-height: 1.4; }
+  .auth-input-group { margin-bottom: 16px; }
+  .auth-input-group label { display: block; font-size: 12px; color: #888; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .auth-input-group input { width: 100%; padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: 14px; font-size: 16px; font-weight: 600; color: #1a1a2e; outline: none; transition: border 0.2s; font-family: inherit; }
+  .auth-input-group input:focus { border-color: #fb5607; }
+  .phone-input { display: flex; gap: 8px; }
+  .phone-input .prefix { background: #f0f0f0; border: 2px solid #e0e0e0; border-radius: 14px; padding: 14px 12px; font-weight: 800; color: #1a1a2e; display: flex; align-items: center; font-size: 15px; flex-shrink: 0; }
+  .phone-input input { flex: 1; }
+  .otp-inputs { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+  .otp-inputs input { width: 48px; height: 56px; text-align: center; font-size: 24px; font-weight: 900; color: #1a1a2e; border: 2px solid #e0e0e0; border-radius: 12px; outline: none; transition: all 0.2s; font-family: inherit; }
+  .otp-inputs input:focus { border-color: #fb5607; box-shadow: 0 0 0 3px rgba(251,86,7,0.15); }
+  .otp-inputs input.filled { border-color: #06d6a0; background: #f0fff9; }
+  .auth-btn { width: 100%; padding: 16px; border: none; border-radius: 14px; background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(251,86,7,0.4); transition: transform 0.1s, opacity 0.2s; font-family: inherit; }
+  .auth-btn:active { transform: scale(0.97); }
+  .auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .auth-btn-link { background: none; border: none; color: #fb5607; font-weight: 700; font-size: 14px; cursor: pointer; padding: 8px; margin-top: 8px; width: 100%; font-family: inherit; }
+  .auth-btn-link:disabled { color: #ccc; cursor: not-allowed; }
+  .auth-back { background: none; border: none; color: #888; font-weight: 700; font-size: 14px; cursor: pointer; padding: 8px; margin-bottom: 8px; font-family: inherit; }
+  .auth-error { background: #fff0f5; border: 2px solid #ff006e; color: #ff006e; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 16px; display: none; }
+  .auth-error.show { display: block; animation: shake 0.4s; }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .card-visual { background: linear-gradient(135deg, #1a1a2e, #3a3a5e); border-radius: 18px; padding: 20px; margin-bottom: 20px; color: #fff; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .card-visual::before { content: ''; position: absolute; top: -50%; right: -20%; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,190,11,0.15); }
+  .card-visual .chip { width: 40px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #ffd700, #b8860b); margin-bottom: 20px; position: relative; }
+  .card-visual .chip::after { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(0,0,0,0.2); border-radius: 3px; }
+  .card-visual .card-number { font-size: 20px; font-weight: 700; letter-spacing: 2px; margin-bottom: 16px; font-family: 'Courier New', monospace; }
+  .card-visual .card-row { display: flex; justify-content: space-between; font-size: 12px; text-transform: uppercase; }
+  .card-visual .card-row .label { opacity: 0.6; font-size: 9px; }
+  .card-visual .card-row .value { font-weight: 700; margin-top: 2px; }
+  .card-form-row { display: flex; gap: 12px; }
+  .card-form-row .auth-input-group { flex: 1; }
+  .secure-badge { display: flex; align-items: center; gap: 8px; background: #f0fff9; border: 2px solid #06d6a0; border-radius: 12px; padding: 10px 14px; font-size: 12px; color: #06d6a0; font-weight: 700; margin-bottom: 16px; }
+  #map { position: absolute; inset: 0; z-index: 1; }
+  .topbar { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 1000; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .role-switch { display: flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); border: 2px solid #1a1a2e; }
+  .role-switch button { border: none; background: transparent; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; cursor: pointer; color: #666; transition: all 0.2s; font-family: inherit; }
+  .role-switch button.active { background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #fff; box-shadow: 0 2px 8px rgba(251,86,7,0.4); }
+  .user-badge { margin-left: auto; background: #fff; border-radius: 999px; padding: 8px 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); border: 2px solid #1a1a2e; font-weight: 800; font-size: 13px; color: #1a1a2e; cursor: pointer; font-family: inherit; }
+  .user-badge .avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #06d6a0, #00b894); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 900; }
+  .panel { position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; background: #fff; border-radius: 24px 24px 0 0; padding: 20px; box-shadow: 0 -8px 40px rgba(0,0,0,0.15); max-width: 480px; margin: 0 auto; transform: translateY(0); transition: transform 0.3s ease; max-height: 60vh; overflow-y: auto; }
+  .panel.hidden { transform: translateY(110%); }
+  .panel h3 { font-size: 16px; margin-bottom: 12px; color: #1a1a2e; }
+  .input-group { margin-bottom: 12px; }
+  .input-group label { display: block; font-size: 12px; color: #888; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .input-group input { width: 100%; padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 15px; font-weight: 600; color: #1a1a2e; outline: none; transition: border 0.2s; font-family: inherit; }
+  .input-group input:focus { border-color: #fb5607; }
+  .price-input { position: relative; }
+  .price-input input { padding-right: 40px; }
+  .price-input .currency { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-weight: 800; color: #888; }
+  .payment-select { display: flex; gap: 8px; margin-bottom: 12px; }
+  .payment-option { flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 12px; cursor: pointer; text-align: center; background: #fff; transition: all 0.2s; }
+  .payment-option.active { border-color: #06d6a0; background: #f0fff9; }
+  .payment-option .icon { font-size: 20px; margin-bottom: 4px; }
+  .payment-option .label { font-size: 11px; font-weight: 800; color: #1a1a2e; }
+  .payment-option .sub { font-size: 10px; color: #888; margin-top: 2px; }
+  .btn-primary { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(251,86,7,0.4); transition: transform 0.1s; font-family: inherit; }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hint { font-size: 12px; color: #999; text-align: center; margin-top: 8px; }
+  .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px); background: #1a1a2e; color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 14px; opacity: 0; z-index: 2000; transition: all 0.3s; pointer-events: none; white-space: nowrap; max-width: 90vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .mode-badge { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #1a1a2e; color: #fff; padding: 6px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; z-index: 1000; display: none; }
+  .mode-badge.show { display: block; }
+  .driver-marker { background: #1a1a2e; color: #fff; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .modal { position: fixed; inset: 0; z-index: 4000; background: rgba(15,16,38,0.8); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal.active { display: flex; }
+  .modal-card { background: #fff; border-radius: 24px; padding: 24px; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.4); animation: cardIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; }
+  .modal-card h3 { font-size: 20px; margin-bottom: 16px; color: #1a1a2e; }
+  .profile-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+  .profile-row:last-of-type { border-bottom: none; }
+  .profile-row .label { color: #888; font-weight: 600; }
+  .profile-row .value { color: #1a1a2e; font-weight: 800; }
+  .logout-btn { width: 100%; padding: 12px; margin-top: 16px; border: 2px solid #ff006e; border-radius: 12px; background: #fff; color: #ff006e; font-weight: 800; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .close-modal { position: absolute; top: 16px; right: 16px; background: #f0f0f0; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; font-family: inherit; }
+  .steps-indicator { display: flex; gap: 6px; justify-content: center; margin-bottom: 24px; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: #e0e0e0; transition: all 0.3s; }
+  .step-dot.active { background: #fb5607; width: 24px; border-radius: 4px; }
+  .step-dot.done { background: #06d6a0; }
+  @media (max-width: 600px) { .panel { padding: 16px; } .auth-card { padding: 24px 18px; } }
+</style>
+</head>
+<body>
+<div class="auth-screen" id="screenPhone">
+  <div class="auth-card">
+    <div class="auth-logo">🚕</div>
+    <div class="auth-title">Добро пожаловать!</div>
+    <div class="auth-sub">Введите номер телефона — мы отправим SMS с кодом</div>
+    <div class="steps-indicator"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+    <div class="auth-error" id="phoneError"></div>
+    <div class="auth-input-group">
+      <label>Номер телефона</label>
+      <div class="phone-input">
+        <div class="prefix">+7</div>
+        <input id="phoneInput" type="tel" inputmode="numeric" placeholder="999 123-45-67" maxlength="15" />
+      </div>
+    </div>
+    <button class="auth-btn" id="sendSmsBtn" disabled>Получить код</button>
+  </div>
+</div>
+
+<div class="auth-screen hidden" id="screenOtp">
+  <div class="auth-card">
+    <button class="auth-back" id="backToPhone">← Изменить номер</button>
+    <div class="auth-logo">📱</div>
+    <div class="auth-title">Введите код</div>
+    <div class="auth-sub">Мы отправили код на номер<br><strong id="displayPhone" style="color:#1a1a2e;"></strong></div>
+    <div class="steps-indicator"><div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div></div>
+    <div class="auth-error" id="otpError"></div>
+    <div class="otp-inputs" id="otpInputs">
+      <input type="tel" maxlength="1" inputmode="numeric" data-idx="0" />
+      <input type="tel" maxlength="1" inputmode="numeric" data-idx="1" />
+      <input type="tel" maxlength="1" inputmode="numeric" data-idx="2" />
+      <input type="tel" maxlength="1" inputmode="numeric" data-idx="3" />
+    </div>
+    <button class="auth-btn" id="verifyOtpBtn" disabled>Подтвердить</button>
+    <button class="auth-btn-link" id="resendSmsBtn" disabled>Отправить повторно</button>
+    <div class="hint" style="margin-top:8px;">🔒 Демо-код: <strong style="color:#fb5607;">1234</strong></div>
+  </div>
+</div>
+
+<div class="auth-screen hidden" id="screenCard">
+  <div class="auth-card">
+    <div class="auth-logo">💳</div>
+    <div class="auth-title">Привяжите карту</div>
+    <div class="auth-sub">Карта нужна для оплаты. Данные защищены.</div>
+    <div class="steps-indicator"><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div></div>
+    <div class="secure-badge">🔒 Защищено PCI DSS. Мы не храним номер карты.</div>
+    <div class="card-visual">
+      <div class="chip"></div>
+      <div class="card-number" id="cardVisualNumber">•••• •••• •••• ••••</div>
+      <div class="card-row">
+        <div><div class="label">Владелец</div><div class="value">ИМЯ ФАМИЛИЯ</div></div>
+        <div><div class="label">Срок</div><div class="value" id="cardVisualExpiry">••/••</div></div>
+      </div>
+    </div>
+    <div class="auth-error" id="cardError"></div>
+    <div class="auth-input-group">
+      <label>Номер карты</label>
+      <input id="cardNumber" type="tel" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" />
+    </div>
+    <div class="card-form-row">
+      <div class="auth-input-group"><label>Срок</label><input id="cardExpiry" type="tel" inputmode="numeric" placeholder="ММ/ГГ" maxlength="5" /></div>
+      <div class="auth-input-group"><label>CVV</label><input id="cardCvv" type="tel" inputmode="numeric" placeholder="•••" maxlength="3" /></div>
+    </div>
+    <button class="auth-btn" id="bindCardBtn">Привязать карту</button>
+    <button class="auth-btn-link" id="skipCardBtn">Пропустить (наличные)</button>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<div class="topbar">
+  <div class="role-switch">
+    <button id="btnClient" class="active">👤 Клиент</button>
+    <button id="btnDriver">🚗 Водитель</button>
+  </div>
+  <button class="user-badge" id="userBadge">
+    <div class="avatar" id="userAvatar">А</div>
+    <span id="userPhone">+7 999 ...</span>
+  </button>
+</div>
+
+<div class="mode-badge" id="modeBadge"></div>
+<div class="toast" id="toast"></div>
+
+<div class="panel" id="clientPanel">
+  <h3>📍 Куда поедем?</h3>
+  <div class="input-group"><label>Откуда</label><input id="fromInput" placeholder="Нажмите на карту" readonly /></div>
+  <div class="input-group"><label>Куда</label><input id="toInput" placeholder="Нажмите на карту" readonly /></div>
+  
+  <!-- Блок с информацией о маршруте и ETA -->
+  <div id="clientRouteInfo" style="display:none;">
+    <div style="background:#f0f9ff;border:2px solid #06d6a0;border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#1a1a2e;">
+      <div><div style="color:#888;font-size:11px;">Время в пути</div><div style="color:#06d6a0;font-size:15px;" id="clientTime">—</div></div>
+      <div><div style="color:#888;font-size:11px;">Расстояние</div><div style="color:#06d6a0;font-size:15px;" id="clientDist">—</div></div>
+    </div>
+    <div id="clientEta" style="text-align:center; font-size:14px; font-weight:800; margin-bottom:12px;"></div>
+  </div>
+
+  <div class="input-group">
+    <label>Ваша цена</label>
+    <div class="price-input"><input id="priceInput" type="number" placeholder="300" min="50" step="50" /><span class="currency">₽</span></div>
+  </div>
+  <label style="display:block;font-size:12px;color:#888;font-weight:700;margin-bottom:8px;text-transform:uppercase;">Способ оплаты</label>
+  <div class="payment-select">
+    <div class="payment-option active" data-method="card">
+      <div class="icon">💳</div><div class="label">Карта</div><div class="sub" id="cardLabel">•••• 4242</div>
+    </div>
+    <div class="payment-option" data-method="cash">
+      <div class="icon">💵</div><div class="label">Наличные</div><div class="sub">При встрече</div>
+    </div>
+  </div>
+  <button class="btn-primary" id="createOrderBtn" disabled>🚕 Создать заказ</button>
+</div>
+
+<div class="panel hidden" id="driverPanel">
+  <h3>🚗 Ближайшие заказы</h3>
+  <div id="ordersList" style="max-height: 250px; overflow-y: auto;"><div class="hint">Пока нет заказов рядом...</div></div>
+  <button class="btn-primary" id="goOnlineBtn" style="margin-top:12px;">🟢 Выйти на линию</button>
+</div>
+
+<div class="modal" id="profileModal">
+  <div class="modal-card">
+    <button class="close-modal" id="closeProfile">✕</button>
+    <h3>👤 Профиль</h3>
+    <div class="profile-row"><span class="label">Телефон</span><span class="value" id="profilePhone">—</span></div>
+    <div class="profile-row"><span class="label">Статус</span><span class="value" style="color:#06d6a0;">✅ Подтверждён</span></div>
+    <div class="profile-row"><span class="label">Карта</span><span class="value" id="profileCard">Не привязана</span></div>
+    <div class="profile-row"><span class="label">Рейтинг</span><span class="value">⭐ 5.0</span></div>
+    <button class="logout-btn" id="logoutBtn">Выйти из аккаунта</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const auth = { phone: null, verified: false, cardBound: false, cardLast4: null, cardToken: null, smsCode: null, smsAttempts: 0, smsSentAt: 0, resendTimer: null };
+
+function loadAuth() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('poputchik_auth') || '{}');
+    if (saved.phone && saved.verified) {
+      auth.phone = saved.phone; auth.verified = true; auth.cardBound = saved.cardBound || false;
+      auth.cardLast4 = saved.cardLast4 || null; auth.cardToken = saved.cardToken || null; return true;
+    }
+  } catch(e) {} return false;
+}
+function saveAuth() { localStorage.setItem('poputchik_auth', JSON.stringify({ phone: auth.phone, verified: auth.verified, cardBound: auth.cardBound, cardLast4: auth.cardLast4, cardToken: auth.cardToken })); }
+
+function toast(msg) {
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function showScreen(id) {
+  document.querySelectorAll('.auth-screen').forEach(s => { s.classList.add('hidden'); s.style.display = 'none'; });
+  const target = document.getElementById(id);
+  if (target) { target.classList.remove('hidden'); target.style.display = 'flex'; }
+}
+function showError(elId, msg) {
+  const el = document.getElementById(elId); if (!el) return;
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+const phoneInput = document.getElementById('phoneInput');
+const sendSmsBtn = document.getElementById('sendSmsBtn');
+phoneInput.addEventListener('input', (e) => {
+  let v = e.target.value.replace(/\D/g, '').slice(0, 10);
+  let f = v; if (v.length > 3) f = v.slice(0, 3) + ' ' + v.slice(3, 6);
+  if (v.length > 6) f = v.slice(0, 3) + ' ' + v.slice(3, 6) + '-' + v.slice(6, 8);
+  if (v.length > 8) f = v.slice(0, 3) + ' ' + v.slice(3, 6) + '-' + v.slice(6, 8) + '-' + v.slice(8, 10);
+  e.target.value = f; sendSmsBtn.disabled = v.length !== 10;
+});
+sendSmsBtn.addEventListener('click', () => {
+  const d = phoneInput.value.replace(/\D/g, '');
+  if (d.length !== 10) return;
+  auth.phone = '+7' + d; auth.smsCode = '1234'; auth.smsSentAt = Date.now(); auth.smsAttempts = 0;
+  toast('📱 SMS отправлено! Код: 1234');
+  document.getElementById('displayPhone').textContent = auth.phone;
+  showScreen('screenOtp');
+  document.querySelectorAll('#otpInputs input').forEach(i => { i.value = ''; i.classList.remove('filled'); });
+  document.getElementById('verifyOtpBtn').disabled = true;
+  startResendTimer();
+  setTimeout(() => { const f = document.querySelector('#otpInputs input[data-idx="0"]'); if (f) f.focus(); }, 300);
+});
+document.getElementById('backToPhone').addEventListener('click', () => { showScreen('screenPhone'); if (auth.resendTimer) clearInterval(auth.resendTimer); });
+
+const otpInputs = Array.from(document.querySelectorAll('#otpInputs input'));
+const verifyBtn = document.getElementById('verifyOtpBtn');
+function checkOtpComplete() {
+  const code = otpInputs.map(i => i.value).join('');
+  otpInputs.forEach(i => i.classList.toggle('filled', !!i.value));
+  verifyBtn.disabled = code.length !== 4;
+}
+otpInputs.forEach((input, idx) => {
+  input.addEventListener('input', (e) => {
+    const v = e.target.value.replace(/\D/g, ''); e.target.value = v.slice(-1);
+    if (v && idx < 3) otpInputs[idx + 1].focus(); checkOtpComplete();
+  });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !e.target.value && idx > 0) otpInputs[idx - 1].focus(); });
+  input.addEventListener('keyup', () => { if (otpInputs.map(i => i.value).join('').length === 4) setTimeout(() => verifyBtn.click(), 200); });
+});
+verifyBtn.addEventListener('click', () => {
+  const code = otpInputs.map(i => i.value).join('');
+  if (code === auth.smsCode) { auth.verified = true; saveAuth(); toast('✅ Номер подтверждён!'); showScreen('screenCard'); }
+  else { showError('otpError', 'Неверный код'); otpInputs.forEach(i => i.value = ''); verifyBtn.disabled = true; otpInputs[0].focus(); }
+});
+function startResendTimer() {
+  const btn = document.getElementById('resendSmsBtn'); let sec = 60; btn.disabled = true; btn.textContent = `Повторно через ${sec} сек`;
+  if (auth.resendTimer) clearInterval(auth.resendTimer);
+  auth.resendTimer = setInterval(() => {
+    sec--; if (sec <= 0) { clearInterval(auth.resendTimer); btn.disabled = false; btn.textContent = 'Отправить код повторно'; }
+    else btn.textContent = `Повторно через ${sec} сек`;
+  }, 1000);
+}
+document.getElementById('resendSmsBtn').addEventListener('click', () => { auth.smsCode = '1234'; toast('Новый код: 1234'); startResendTimer(); });
+
+const cardNumber = document.getElementById('cardNumber');
+const cardExpiry = document.getElementById('cardExpiry');
+cardNumber.addEventListener('input', (e) => {
+  let v = e.target.value.replace(/\D/g, '').slice(0, 16); e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+  document.getElementById('cardVisualNumber').textContent = v.padEnd(16, '•').replace(/(.{4})/g, '$1 ').trim();
+});
+cardExpiry.addEventListener('input', (e) => {
+  let v = e.target.value.replace(/\D/g, '').slice(0, 4); if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2);
+  e.target.value = v; document.getElementById('cardVisualExpiry').textContent = v || '••/••';
+});
+function luhnCheck(num) { let sum = 0, alt = false; for (let i = num.length - 1; i >= 0; i--) { let n = parseInt(num[i]); if (alt) { n *= 2; if (n > 9) n -= 9; } sum += n; alt = !alt; } return sum % 10 === 0; }
+document.getElementById('bindCardBtn').addEventListener('click', () => {
+  const num = cardNumber.value.replace(/\D/g, '');
+  if (num.length !== 16 || !luhnCheck(num)) { showError('cardError', 'Неверная карта'); return; }
+  auth.cardBound = true; auth.cardLast4 = num.slice(-4); auth.cardToken = 'tok_' + Math.random().toString(36).slice(2, 10);
+  saveAuth(); toast('✅ Карта привязана'); setTimeout(() => enterApp(), 800);
+});
+document.getElementById('skipCardBtn').addEventListener('click', () => { toast('Оплата наличными'); enterApp(); });
+
+function enterApp() {
+  document.querySelectorAll('.auth-screen').forEach(s => { s.classList.add('hidden'); s.style.display = 'none'; });
+  document.getElementById('userPhone').textContent = auth.phone; document.getElementById('userAvatar').textContent = auth.phone.slice(-2);
+  document.getElementById('profilePhone').textContent = auth.phone; document.getElementById('profileCard').textContent = auth.cardBound ? '•••• ' + auth.cardLast4 : 'Не привязана';
+  document.getElementById('cardLabel').textContent = auth.cardBound ? '•••• ' + auth.cardLast4 : 'Не привязана';
+  if (!auth.cardBound) document.querySelectorAll('.payment-option[data-method="card"]').forEach(el => { el.style.opacity = '0.4'; el.style.pointerEvents = 'none'; });
+  setTimeout(() => { if (window.map && map.invalidateSize) map.invalidateSize(); }, 300);
+}
+
+const map = L.map('map', { zoomControl: false }).setView([55.7558, 37.6173], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+const state = { role: 'client', fromPoint: null, toPoint: null, selecting: null, orders: [], myDriver: null, acceptedOrder: null, routeLayers: [], alternativeRoutes: [], activeRouteIdx: 0, paymentMethod: 'card' };
+
+function haversine(lat1, lng1, lat2, lng2) { const R = 6371000; const dLat = (lat2 - lat1) * Math.PI / 180; const dLng = (lng2 - lng1) * Math.PI / 180; const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2; return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); }
+function formatDistance(m) { return m > 1000 ? (m/1000).toFixed(1) + ' км' : Math.round(m) + ' м'; }
+function formatDuration(sec) { if (sec < 60) return Math.round(sec) + ' сек'; const min = Math.round(sec / 60); if (min < 60) return min + ' мин'; return Math.floor(min / 60) + ' ч ' + (min % 60) + ' мин'; }
+
+async function fetchRoute(from, to, alternatives = true) {
+  const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson&steps=true&alternatives=${alternatives}`;
+  try {
+    const res = await fetch(url); const data = await res.json(); if (!data.routes) return null;
+    return data.routes.slice(0, 3).map((r, idx) => ({ id: idx, distance: r.distance, duration: r.duration, geometry: r.geometry.coordinates.map(c => [c[1], c[0]]), trafficRatio: idx === 0 ? 0.3 : 0.5 + Math.random() * 0.3 }));
+  } catch (e) { return null; }
+}
+
+map.on('click', async (e) => {
+  if (state.role !== 'client' || !state.selecting) return;
+  const { lat, lng } = e.latlng;
+  if (state.selecting === 'from') { state.fromPoint = { lat, lng }; document.getElementById('fromInput').value = `${lat.toFixed(4)}, ${lng.toFixed(4)}`; state.selecting = 'to'; toast('Точка Б'); }
+  else { state.toPoint = { lat, lng }; document.getElementById('toInput').value = `${lat.toFixed(4)}, ${lng.toFixed(4)}`; state.selecting = null; toast('🔍 Ищем маршрут...'); await buildClientRoute(); }
+});
+document.getElementById('fromInput').addEventListener('click', () => { state.selecting = 'from'; toast('Точка А'); });
+document.getElementById('toInput').addEventListener('click', () => { if (!state.fromPoint) return; state.selecting = 'to'; toast('Точка Б'); });
+
+async function buildClientRoute() {
+  state.routeLayers.forEach(l => map.removeLayer(l)); state.routeLayers = [];
+  const routes = await fetchRoute(state.fromPoint, state.toPoint, true);
+  if (!routes) { toast('Ошибка маршрута'); return; }
+  state.alternativeRoutes = routes; state.activeRouteIdx = 0; renderClientRoute(0);
+}
+
+function renderClientRoute(idx) {
+  state.routeLayers.forEach(l => map.removeLayer(l)); state.routeLayers = [];
+  const route = state.alternativeRoutes[idx]; if (!route) return;
+  state.routeLayers.push(L.polyline(route.geometry, { color: '#fb5607', weight: 6 }).addTo(map));
+  const iconA = L.divIcon({ className: '', html: `<div style="background:#06d6a0;color:#fff;width:24px;height:24px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;">А</div>`, iconSize: [24,24], iconAnchor: [12,12] });
+  const iconB = L.divIcon({ className: '', html: `<div style="background:#ff006e;color:#fff;width:24px;height:24px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;">Б</div>`, iconSize: [24,24], iconAnchor: [12,12] });
+  state.routeLayers.push(L.marker([state.fromPoint.lat, state.fromPoint.lng], { icon: iconA }).addTo(map), L.marker([state.toPoint.lat, state.toPoint.lng], { icon: iconB }).addTo(map));
+  document.getElementById('clientRouteInfo').style.display = 'block'; document.getElementById('clientTime').textContent = formatDuration(route.duration);
+  document.getElementById('clientDist').textContent = formatDistance(route.distance);
+  
+  // 🆕 Отображение ETA (времени ожидания)
+  const waitTime = Math.floor(Math.random() * 5) + 3;
+  document.getElementById('clientEta').innerHTML = `<span style="color:#ffbe0b;">🚗 Машина приедет через ~${waitTime} мин</span>`;
+  
+  document.getElementById('createOrderBtn').disabled = false;
+}
+document.querySelectorAll('.payment-option').forEach(el => el.addEventListener('click', () => {
+  if (el.style.pointerEvents === 'none') return;
+  document.querySelectorAll('.payment-option').forEach(e => e.classList.remove('active')); el.classList.add('active'); state.paymentMethod = el.dataset.method;
+}));
+
+document.getElementById('createOrderBtn').addEventListener('click', () => {
+  const price = parseInt(document.getElementById('priceInput').value);
+  if (!price || price < 50) { toast('Цена от 50 ₽'); return; }
+  const order = { id: 'ORD-' + Math.floor(Math.random() * 9000 + 1000), from: state.fromPoint, to: state.toPoint, price, route: state.alternativeRoutes[state.activeRouteIdx], paymentMethod: state.paymentMethod };
+  state.orders.push(order); renderOrderOnMap(order); toast(`✅ Заказ: ${price} ₽`);
+  state.fromPoint = null; state.toPoint = null; document.getElementById('fromInput').value = ''; document.getElementById('toInput').value = ''; document.getElementById('priceInput').value = '';
+  document.getElementById('clientRouteInfo').style.display = 'none'; document.getElementById('createOrderBtn').disabled = true; state.routeLayers.forEach(l => map.removeLayer(l)); state.routeLayers = [];
+});
+const orderLayers = {};
+function renderOrderOnMap(order) {
+  const line = L.polyline(order.route.geometry, { color: '#06d6a0', weight: 4 }).addTo(map);
+  const icon = L.divIcon({ className: '', html: `<div style="background:#06d6a0;color:#fff;padding:4px 10px;border-radius:999px;font-weight:900;font-size:13px;border:2px solid #fff;">${order.price} ₽</div>`, iconSize: [60,30], iconAnchor: [30,15] });
+  const marker = L.marker([order.from.lat, order.from.lng], { icon }).addTo(map);
+  orderLayers[order.id] = { layer: line, marker };
+}
+
+const btnClient = document.getElementById('btnClient'); const btnDriver = document.getElementById('btnDriver');
+const clientPanel = document.getElementById('clientPanel'); const driverPanel = document.getElementById('driverPanel'); const modeBadge = document.getElementById('modeBadge');
+btnClient.addEventListener('click', () => { state.role = 'client'; btnClient.classList.add('active'); btnDriver.classList.remove('active'); clientPanel.classList.remove('hidden'); driverPanel.classList.add('hidden'); modeBadge.classList.remove('show'); if (state.myDriver) { map.removeLayer(state.myDriver.marker); state.myDriver = null; } });
+btnDriver.addEventListener('click', () => { state.role = 'driver'; btnDriver.classList.add('active'); btnClient.classList.remove('active'); clientPanel.classList.add('hidden'); driverPanel.classList.remove('hidden'); modeBadge.textContent = '🚗 Водитель'; modeBadge.classList.add('show'); if (!state.myDriver) startDriverMode(); });
+
+function startDriverMode() {
+  const lat = 55.7558 + (Math.random() - 0.5) * 0.01; const lng = 37.6173 + (Math.random() - 0.5) * 0.01;
+  const icon = L.divIcon({ className: '', html: `<div class="driver-marker">🚗</div>`, iconSize: [32,32], iconAnchor: [16,16] });
+  state.myDriver = { lat, lng, marker: L.marker([lat, lng], { icon }).addTo(map), online: false }; updateOrdersList();
+}
+document.getElementById('goOnlineBtn').addEventListener('click', () => {
+  if (!state.myDriver) return; state.myDriver.online = !state.myDriver.online;
+  const btn = document.getElementById('goOnlineBtn'); btn.textContent = state.myDriver.online ? '🔴 Уйти' : '🟢 На линию';
+  if (state.myDriver.online) { toast('На линии!'); updateOrdersList(); }
+});
+
+function updateOrdersList() {
+  const listEl = document.getElementById('ordersList'); if (!state.myDriver || !state.myDriver.online) { listEl.innerHTML = '<div class="hint">Выйдите на линию</div>'; return; }
+  if (state.orders.length === 0) { listEl.innerHTML = '<div class="hint">Ждём заказы...</div>'; return; }
+  
+  const sorted = [...state.orders].map(o => ({
+    ...o, distToClient: haversine(state.myDriver.lat, state.myDriver.lng, o.from.lat, o.from.lng)
+  })).sort((a, b) => a.distToClient - b.distToClient);
+
+  listEl.innerHTML = sorted.map(o => {
+    // 🆕 Расчет времени до клиента для водителя (1 км ≈ 2 мин)
+    const timeToClient = Math.max(1, Math.round((o.distToClient / 1000) * 2));
+    return `
+    <div style="background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:8px;border:1px solid #ddd;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b>${o.price} ₽</b>
+        <span style="font-size:12px;color:#666;">${o.paymentMethod === 'card' ? '💳' : '💵'}</span>
+      </div>
+      <div style="font-size:12px;color:#555;margin:6px 0;">
+        📍 До клиента: <b>${formatDistance(o.distToClient)}</b> (~${timeToClient} мин)
+      </div>
+      <button onclick="acceptOrder('${o.id}')" style="width:100%;margin-top:4px;padding:8px;background:#06d6a0;color:#fff;border:none;border-radius:6px;font-weight:bold;">Принять</button>
+    </div>`;
+  }).join('');
+}
+
+window.acceptOrder = async function(orderId) {
+  const order = state.orders.find(o => o.id === orderId);
+  if (!order) return;
+  
+  const distToClient = haversine(state.myDriver.lat, state.myDriver.lng, order.from.lat, order.from.lng);
+  const timeToClient = Math.max(1, Math.round((distToClient / 1000) * 2));
+  
+  toast(`✅ Заказ принят! Едем к клиенту (~${timeToClient} мин)`);
+  if (orderLayers[order.id]) { map.removeLayer(orderLayers[order.id].layer); map.removeLayer(orderLayers[order.id].marker); }
+  state.orders = state.orders.filter(o => o.id !== order.id);
+  updateOrdersList();
+};
+
+document.getElementById('userBadge').addEventListener('click', () => document.getElementById('profileModal').classList.add('active'));
+document.getElementById('closeProfile').addEventListener('click', () => document.getElementById('profileModal').classList.remove('active'));
+document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.removeItem('poputchik_auth'); location.reload(); });
+
+window.addEventListener('load', () => {
+  if (loadAuth()) enterApp(); else showScreen('screenPhone');
+  setTimeout(() => { if (map && map.invalidateSize) map.invalidateSize(); }, 500);
+});
+</script>
+</body>
+</html>
