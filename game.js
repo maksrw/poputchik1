@@ -613,3 +613,34 @@ function finishLevel(isWin) {
   }
 
   document.getElementById('coins-num').textContent = formatNum(Save.coins);
+  document.getElementById('end-screen').classList.remove('hidden');
+}
+
+// === ПРИВЯЗКА КНОПОК И ЗАПУСК ===
+window.addEventListener('DOMContentLoaded', () => {
+  // Кнопка "В БОЙ!" в главном меню
+  const btnPlay = document.querySelector('#start-screen .btn-play') || document.querySelector('.btn-play');
+  if (btnPlay) {
+    btnPlay.addEventListener('click', () => {
+      if (typeof startLevel === 'function') startLevel();
+      else if (typeof initLevel === 'function') initLevel();
+      else if (typeof startGame === 'function') startGame();
+    });
+  }
+
+  // Кнопка продолжения на экране победы/поражения
+  const btnNext = document.querySelector('#end-screen .btn-play');
+  if (btnNext) {
+    btnNext.addEventListener('click', () => {
+      document.getElementById('end-screen').classList.add('hidden');
+      if (typeof startLevel === 'function') startLevel();
+      else if (typeof initLevel === 'function') initLevel();
+      else if (typeof startGame === 'function') startGame();
+    });
+  }
+
+  // Запуск главного игрового цикла
+  if (typeof loop === 'function') requestAnimationFrame(loop);
+  else if (typeof gameLoop === 'function') requestAnimationFrame(gameLoop);
+  else if (typeof update === 'function') requestAnimationFrame(update);
+});
