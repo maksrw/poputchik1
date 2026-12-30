@@ -285,3 +285,328 @@ function createGate(x, z, isGood, multTier, addBase) {
     return { type: 'GATE', x, z, width: 0.88, op: '+', val: v, step: Math.max(1, Math.floor(addBase * 0.3)), shootable: true, passed: false };
   }
 }
+// === УПРАВЛЕНИЕ ===
+let isDragging = false;
+let dragStartX = 0;
+let playerStartX = 0;
+
+function onPointerDown(clientX) {
+  if (state !== 'PLAYING' && state !== 'BOSS_FIGHT') return;
+  isDragging = true;
+  dragStartX = clientX;
+  playerStartX = targetX;
+}
+function onPointerMove(clientX) {
+  if (!isDragging) return;
+  const delta = (clientX - dragStartX) / (W * 0.38);
+  targetX = Math.max(-0.82, Math.min(0.82, playerStartX + delta));
+}
+function onPointerUp() { isDragging = false; }
+
+canvas.addEventListener('touchstart', e => {
+  const t = e.touches.item(0);
+  if (t) onPointerDown(t.clientX);
+});
+canvas.addEventListener('touchmove', e => {
+  const t = e.touches.item(0);
+  if (t) onPointerMove(t.clientX);
+});
+canvas.addEventListener('touchend', onPointerUp);
+
+canvas.addEventListener('mousedown', e => onPointerDown(e.clientX));
+window.addEventListener('mousemove', e => onPointerMove(e.clientX));
+window.addEventListener('mouseup', onPointerUp);
+
+// Кнопки UI
+document.getElementById('sound-btn').addEventListener('click', () => {
+  AudioSys.muted = !AudioSys.muted;
+  document.getElementById('sound-btn').textContent = AudioSys.muted ? '🔇' : '🔊';
+});
+
+document.getElementById('upg-squad').addEventListener('click', () => {
+  AudioSys.init();
+  const cost = getSquadCost();
+  if (Save.coins >= cost) {
+    Save.coins -= cost;
+    Save.squadLvl++;
+    Save.write();
+    AudioSys.gateGood();
+    updateMenuUI();
+  }
+});
+
+document.getElementById('upg-dmg').addEventListener('click', () => {
+  AudioSys.init();
+  const cost = getDmgCost();
+  if (Save.coins >= cost) {
+    Save.coins -= cost;
+    Save.dmgLvl++;
+    Save.write();
+    AudioSys.gateGood();
+    updateMenuUI();
+  }
+});
+
+document.getElementById('ad-boost-btn').addEventListener('click', () => {
+  AudioSys.init();
+  if (!adBoostActive) {
+    showRewardedAd(() => {
+      adBoostActive = true;
+      AudioSys.win();
+      updateMenuUI();
+    });
+  }
+});
+
+document.getElementById('start-btn').addEventListener('click', startLevel);
+document.getElementById('next-btn').addEventListener('click', () => {
+  levelsPlayedSinceAd++;
+  if (levelsPlayedSinceAd >= 2) {
+    levelsPlayedSinceAd = 0;
+    showInterstitialAd();
+  }
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('start-screen').classList.remove('hidden');
+  updateMenuUI();
+});
+
+// === ПЕРСПЕКТИВА 2.5D ===
+function project(worldX, distZ) {
+  const horizonY = H * 0.24;
+  const playerY = H * 0.84;
+  const clampedZ = Math.max(-150, distZ);
+  const depth = 420 / (420 + clampedZ);
+  const sy = horizonY + (playerY - horizonY) * depth;
+
+  const roadHalfBottom = W * 0.44;
+  const roadHalfTop = W * 0.14;
+  const currentHalfRoad = roadHalfTop + (roadHalfBottom - roadHalfTop) * depth;
+  const sx = W * 0.5 + worldX * currentHalfRoad;
+
+  return { x: sx, y: sy, scale: depth, roadHalf: currentHalfRoad };
+}
+
+function spawnFloatingText(text, x, y, color = '#fff', size = 18) {
+  floatingTexts.push({ text, x, y, color, size, life: 1.0 });
+}
+
+function spawnParticles(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 2 + Math.random() * 5;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 2,
+      color,
+      life: 1.0,
+      size: 3 + Math.random() * 4
+    });
+  }
+}
+
+function updateBossHUD() {
+  if (!boss) return;
+  document.getElementById('boss-name').textContent = boss.name;
+  const pct = Math.max(0, (boss.hp / boss.maxHp) * 100);
+  document.getElementById('boss-bar-fill').style.width = pct + '%';
+  document.getElementById('boss-hp-text').textContent = `${formatNum(Math.max(0, boss.hp))} / ${formatNum(boss.maxHp)}`;
+}
+
+// === ГЛАВНЫЙ ЦИКЛ ОБНОВЛЕНИЯ ===
+let lastTime = performance.now();
+
+function update(dt) {
+  if (shakeTime > 0) shakeTime -= dt;
+  if (state !== 'PLAYING' && state !== 'BOSS_FIGHT') return;
+
+  playerX += (targetX - playerX) * Math.min(1, dt * 14);
+
+  const speed = state === 'PLAYING' ? 460 : 140;
+  distanceTraveled += speed * dt;
+  roadOffset = (roadOffset + speed * dt) % 120;
+
+  if (distanceTraveled >= trackLength - 320 && state === 'PLAYING') {
+    state = 'BOSS_FIGHT';
+    targetX = 0;
+  }
+
+  shootTimer -= dt;
+  if (shootTimer <= 0) {
+    shootTimer = 0.14;
+    AudioSys.shoot();
+    const visualBullets = Math.min(10, Math.max(1, Math.ceil(squadCount / 3)));
+    const totalVolleyDamage = squadCount * unitDamage;
+    const dmgPerBullet = totalVolleyDamage / visualBullets;
+
+    const spread = Math.min(0.32, 0.05 + squadCount * 0.004);
+    for (let i = 0; i < visualBullets; i++) {
+      const offset = visualBullets === 1 ? 0 : ((i / (visualBullets - 1)) - 0.5) * spread * 2;
+      bullets.push({
+        x: playerX + offset,
+        z: 20,
+        dmg: dmgPerBullet,
+        color: Save.dmgLvl >= 6 ? '#a55eea' : Save.dmgLvl >= 3 ? '#00d2d3' : '#ffd32a'
+      });
+    }
+  }
+
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets.slice(i, i + 1).pop();
+    b.z += 1550 * dt;
+    let hit = false;
+
+    for (const ent of entities) {
+      if (ent.passed) continue;
+      const distZ = ent.z - distanceTraveled;
+      if (Math.abs(b.z - distZ) < 55 && Math.abs(b.x - ent.x) < ent.width * 0.55) {
+        if (ent.type === 'GATE' && ent.shootable && ent.op === '+') {
+          ent.val += ent.step;
+          const p = project(ent.x, distZ);
+          spawnParticles(p.x, p.y - 30 * p.scale, '#00a8ff', 2);
+          AudioSys.hit();
+          hit = true;
+          break;
+        } else if (ent.type === 'CRATE') {
+          ent.hp -= b.dmg;
+          const p = project(ent.x, distZ);
+          spawnParticles(p.x, p.y - 20 * p.scale, '#ffa502', 3);
+          spawnFloatingText('-' + formatNum(b.dmg), p.x, p.y - 40 * p.scale, '#ffd32a', 14);
+          AudioSys.hit();
+          if (ent.hp <= 0) {
+            ent.passed = true;
+            squadCount += ent.reward;
+            AudioSys.gateGood();
+            spawnParticles(p.x, p.y - 20 * p.scale, '#2ed573', 14);
+            spawnFloatingText('+' + formatNum(ent.reward) + ' БОЙЦОВ!', p.x, p.y - 50 * p.scale, '#2ed573', 20);
+          }
+          hit = true;
+          break;
+        }
+      }
+    }
+
+    if (!hit && boss) {
+      const bossDistZ = boss.z - distanceTraveled;
+      if (b.z >= bossDistZ - 40 && Math.abs(b.x - boss.x) < 0.45) {
+        boss.hp -= b.dmg;
+        boss.hitFlash = 0.08;
+        const p = project(boss.x + (Math.random() - 0.5)*0.3, bossDistZ);
+        spawnParticles(p.x, p.y - 50 * p.scale, boss.color, 3);
+        if (Math.random() > 0.55) {
+          spawnFloatingText('-' + formatNum(b.dmg), p.x, p.y - 70 * p.scale, '#ff6b81', 16);
+        }
+        AudioSys.hit();
+        updateBossHUD();
+        hit = true;
+
+        if (boss.hp <= 0) {
+          finishLevel(true);
+          return;
+        }
+      }
+    }
+
+    if (hit || b.z > 2200) {
+      bullets.splice(i, 1);
+    }
+  }
+
+  for (const ent of entities) {
+    if (ent.passed) continue;
+    const distZ = ent.z - distanceTraveled;
+    if (distZ <= 15) {
+      ent.passed = true;
+      if (Math.abs(playerX - ent.x) < ent.width * 0.58) {
+        const p = project(playerX, 0);
+        if (ent.type === 'GATE') {
+          const oldSquad = squadCount;
+          if (ent.op === '+') squadCount += ent.val;
+          if (ent.op === '×') squadCount *= ent.val;
+          squadCount = Math.floor(squadCount);
+
+          if (squadCount >= oldSquad) {
+            AudioSys.gateGood();
+            spawnParticles(p.x, p.y - 20, '#00a8ff', 14);
+            spawnFloatingText(`${ent.op}${formatNum(ent.val)}`, p.x, p.y - 60, '#00d2d3', 24);
+          } else {
+            AudioSys.gateBad();
+            shakeTime = 0.2;
+            spawnParticles(p.x, p.y - 20, '#ff4757', 14);
+            spawnFloatingText(`${ent.val}`, p.x, p.y - 60, '#ff4757', 24);
+          }
+
+          if (squadCount <= 0) {
+            squadCount = 0;
+            finishLevel(false);
+            return;
+          }
+        } else if (ent.type === 'CRATE') {
+          squadCount = Math.floor(squadCount * 0.6);
+          AudioSys.gateBad();
+          shakeTime = 0.25;
+          spawnFloatingText('УДАР! -40%', p.x, p.y - 60, '#ff4757', 22);
+          if (squadCount <= 0) {
+            finishLevel(false);
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  if (boss) {
+    if (boss.hitFlash > 0) boss.hitFlash -= dt;
+    const bossDistZ = boss.z - distanceTraveled;
+    if (bossDistZ <= 40) {
+      finishLevel(false);
+      return;
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles.slice(i, i + 1).pop();
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.vy += 0.25;
+    pt.life -= dt * 2.2;
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts.slice(i, i + 1).pop();
+    ft.y -= 45 * dt;
+    ft.life -= dt * 1.4;
+    if (ft.life <= 0) floatingTexts.splice(i, 1);
+  }
+}
+
+function finishLevel(isWin) {
+  state = 'END';
+  document.getElementById('boss-hud').style.display = 'none';
+  const endTitle = document.getElementById('end-title');
+  const endReward = document.getElementById('end-reward');
+
+  if (isWin) {
+    AudioSys.win();
+    shakeTime = 0.35;
+    const reward = Math.floor(85 * Math.pow(1.38, Save.level - 1));
+    Save.coins += reward;
+    Save.level++;
+    Save.write();
+
+    endTitle.textContent = 'БОСС ПОВЕРЖЕН!';
+    endTitle.className = 'result-title win-text';
+    endReward.textContent = `Награда: +${formatNum(reward)} 🪙`;
+  } else {
+    AudioSys.boom();
+    shakeTime = 0.35;
+    const consolation = Math.floor(20 * Math.pow(1.3, Save.level - 1));
+    Save.coins += consolation;
+    Save.write();
+
+    endTitle.textContent = 'ОТРЯД РАЗБИТ!';
+    endTitle.className = 'result-title lose-text';
+    endReward.textContent = `Утешительный бонус: +${formatNum(consolation)} 🪙`;
+  }
+
+  document.getElementById('coins-num').textContent = formatNum(Save.coins);
