@@ -1,3 +1,6 @@
+window.onerror = function(msg, url, line) {
+  alert("Ошибка: " + msg + "\nСтрока: " + line);
+};
 // === ИНИЦИАЛИЗАЦИЯ ЯНДЕКС SDK ===
 let ysdk = null;
 if (typeof YaGames !== 'undefined') {
