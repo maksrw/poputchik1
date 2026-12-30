@@ -1,0 +1,248 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+body {
+  background: #111;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#game-container {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  background: #222;
+  overflow: hidden;
+  box-shadow: 0 0 30px rgba(0,0,0,0.8);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.badge {
+  background: rgba(0, 0, 0, 0.65);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(4px);
+}
+
+#sound-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 6px 10px;
+}
+
+#boss-hud {
+  position: absolute;
+  top: 58px;
+  left: 20px;
+  right: 20px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#boss-name {
+  color: #ff4757;
+  font-weight: 900;
+  font-size: 15px;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px #000;
+  margin-bottom: 4px;
+}
+
+#boss-bar-bg {
+  width: 100%;
+  height: 18px;
+  background: rgba(0,0,0,0.75);
+  border: 2px solid #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+#boss-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff4757, #ff6b81);
+  transition: width 0.08s linear;
+}
+
+#boss-hp-text {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 14px;
+  text-shadow: 0 1px 2px #000;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 20, 0.75);
+  backdrop-filter: blur(5px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 10;
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+h1 {
+  color: #fff;
+  font-size: 32px;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  text-shadow: 0 4px 12px rgba(0, 168, 255, 0.6);
+}
+
+.subtitle {
+  color: #a4b0be;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.upgrades-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.upg-card {
+  background: linear-gradient(180deg, #2f3542, #1e272e);
+  border: 2px solid #57606f;
+  border-radius: 16px;
+  padding: 12px 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.2s;
+}
+
+.upg-card:active {
+  transform: scale(0.95);
+}
+
+.upg-card.can-buy {
+  border-color: #2ed573;
+  box-shadow: 0 0 15px rgba(46, 213, 115, 0.25);
+}
+
+.upg-title {
+  font-size: 13px;
+  color: #ced6e0;
+  font-weight: 700;
+}
+
+.upg-val {
+  font-size: 20px;
+  font-weight: 900;
+  color: #70a1ff;
+  margin: 4px 0;
+}
+
+.upg-cost {
+  background: #ffa502;
+  color: #111;
+  font-weight: 900;
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  display: inline-block;
+}
+
+.btn-main {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 8px;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.4);
+  transition: transform 0.1s;
+}
+
+.btn-main:active {
+  transform: translateY(3px);
+}
+
+.btn-play {
+  background: linear-gradient(180deg, #2ed573, #218c74);
+}
+
+.btn-ad {
+  background: linear-gradient(180deg, #ffa502, #e67e22);
+  font-size: 16px;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-title {
+  font-size: 36px;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.win-text { color: #2ed573; }
+.lose-text { color: #ff4757; }
+
+.reward-box {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffd32a;
+  margin-bottom: 20px;
+}
