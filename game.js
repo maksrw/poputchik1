@@ -617,7 +617,6 @@ function finishLevel(isWin) {
 }
   document.getElementById('end-screen').classList.remove('hidden');
 }
-
 // === ЗАПУСК И ОБРАБОТЧИКИ КНОПОК ===
 window.addEventListener('DOMContentLoaded', () => {
   if (typeof updateMenuUI === 'function') updateMenuUI();
@@ -656,7 +655,6 @@ window.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-
   // Карточка улучшения "УРОН ПУШЕК"
   const upgDmg = document.getElementById('upg-dmg');
   if (upgDmg) {
