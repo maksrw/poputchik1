@@ -615,6 +615,63 @@ function finishLevel(isWin) {
   document.getElementById('coins-num').textContent = formatNum(Save.coins);
   document.getElementById('end-screen').classList.remove('hidden');
 }
+  document.getElementById('end-screen').classList.remove('hidden');
+}
+
+// === ЗАПУСК И ОБРАБОТЧИКИ КНОПОК ===
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof updateMenuUI === 'function') updateMenuUI();
+
+  // Кнопки "В БОЙ!" (в стартовом меню и на экране конца уровня)
+  document.querySelectorAll('.btn-play').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
+      startLevel();
+    });
+  });
+
+  // Кнопка "+50% К ОТРЯДУ (РЕКЛАМА)"
+  const adBtn = document.querySelector('.btn-ad');
+  if (adBtn) {
+    adBtn.addEventListener('click', () => {
+      if (adBoostActive) return;
+      showRewardedAd(() => {
+        adBoostActive = true;
+        if (typeof updateMenuUI === 'function') updateMenuUI();
+      });
+    });
+  }
+
+  // Карточка улучшения "СТАРТ ОТРЯДА"
+  const upgSquad = document.getElementById('upg-squad');
+  if (upgSquad) {
+    upgSquad.addEventListener('click', () => {
+      const cost = Math.floor(50 * Math.pow(1.45, Save.squadLvl - 1));
+      if (Save.coins >= cost) {
+        Save.coins -= cost;
+        Save.squadLvl++;
+        Save.write();
+        AudioSys.win();
+        if (typeof updateMenuUI === 'function') updateMenuUI();
+      }
+    });
+  }
+
+  // Карточка улучшения "УРОН ПУШЕК"
+  const upgDmg = document.getElementById('upg-dmg');
+  if (upgDmg) {
+    upgDmg.addEventListener('click', () => {
+      const cost = Math.floor(50 * Math.pow(1.45, Save.dmgLvl - 1));
+      if (Save.coins >= cost) {
+        Save.coins -= cost;
+        Save.dmgLvl++;
+        Save.write();
+        AudioSys.win();
+        if (typeof updateMenuUI === 'function') updateMenuUI();
+      }
+    });
+  }
+});
 
 // === ПРИВЯЗКА КНОПОК И ЗАПУСК ===
 window.addEventListener('DOMContentLoaded', () => {
