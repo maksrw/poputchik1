@@ -83,7 +83,14 @@
         localStorage.setItem('st_dmg', this.dmgLvl);
       }
     };
-    const canvas = document.getElementById('game') || document.querySelector('canvas');
+        let canvas = document.getElementById('game') || document.querySelector('canvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.id = 'game';
+      document.body.prepend(canvas);
+    }
+    const ctx = canvas.getContext('2d');
+    
     let W = 360, H = 640;
     function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
     window.addEventListener('resize', resize);
