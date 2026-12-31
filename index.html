@@ -7,27 +7,27 @@
   <script src="/sdk.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body { background: #d97736; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; touch-action: none; }
+    body { background: #f59e0b; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; touch-action: none; }
     canvas { display: block; width: 100vw; height: 100vh; }
-    .hud { position: fixed; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 16px; z-index: 5; pointer-events: none; }
-    .badge { background: rgba(18, 20, 26, 0.9); padding: 7px 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
-    .wpn-badge { color: #38bdf8; border-color: #38bdf8; }
-    .overlay { position: fixed; inset: 0; background: rgba(15, 13, 12, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 10; text-align: center; }
+    .hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 15px; z-index: 5; pointer-events: none; }
+    .badge { background: linear-gradient(180deg, #1e293b, #0f172a); padding: 8px 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
+    .wpn-badge { color: #38bdf8; border-color: #38bdf8; text-shadow: 0 0 8px rgba(56,189,248,0.6); }
+    .overlay { position: fixed; inset: 0; background: radial-gradient(circle at center, rgba(30,27,24,0.92), rgba(10,10,12,0.97)); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 10; text-align: center; }
     .hidden { display: none !important; }
-    h1 { font-size: 30px; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 6px; color: #ffedd5; text-shadow: 0 2px 10px rgba(234,88,12,0.5); }
-    .sub { color: #d6c3b3; font-size: 14px; margin-bottom: 22px; }
+    h1 { font-size: 32px; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 6px; color: #fde047; text-shadow: 0 3px 12px rgba(234,88,12,0.7); }
+    .sub { color: #e2e8f0; font-size: 14px; margin-bottom: 22px; }
     .upgrades { display: flex; gap: 12px; width: 100%; max-width: 380px; margin-bottom: 18px; }
-    .card { flex: 1; background: #26201c; border: 1px solid #574438; border-radius: 14px; padding: 14px 10px; cursor: pointer; }
-    .card:active { transform: scale(0.97); }
-    .card-title { font-size: 11px; color: #d6c3b3; font-weight: 800; margin-bottom: 6px; }
-    .card-val { font-size: 19px; font-weight: 900; color: #38bdf8; margin-bottom: 10px; }
-    .card-cost { display: inline-block; background: #f59e0b; color: #111; font-weight: 900; font-size: 14px; padding: 4px 12px; border-radius: 20px; }
-    .btn { width: 100%; max-width: 380px; border: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 900; color: #fff; cursor: pointer; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
-    .btn:active { transform: scale(0.98); }
-    .btn-ad { background: linear-gradient(180deg, #f59e0b, #d97706); }
-    .btn-play { background: linear-gradient(180deg, #10b981, #059669); font-size: 20px; }
-    .boss-bar { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); width: 260px; background: #1c1917; border-radius: 10px; padding: 4px; border: 2px solid #ef4444; z-index: 5; }
-    .boss-fill { height: 14px; background: linear-gradient(90deg, #dc2626, #f87171); border-radius: 6px; width: 100%; transition: width 0.1s; }
+    .card { flex: 1; background: linear-gradient(180deg, #27272a, #18181b); border: 2px solid #52525b; border-radius: 16px; padding: 14px 10px; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.4); }
+    .card:active { transform: scale(0.96); }
+    .card-title { font-size: 11px; color: #a1a1aa; font-weight: 800; margin-bottom: 6px; }
+    .card-val { font-size: 20px; font-weight: 900; color: #38bdf8; margin-bottom: 10px; }
+    .card-cost { display: inline-block; background: linear-gradient(180deg, #facc15, #eab308); color: #111; font-weight: 900; font-size: 14px; padding: 4px 14px; border-radius: 20px; }
+    .btn { width: 100%; max-width: 380px; border: none; border-radius: 16px; padding: 16px; font-size: 17px; font-weight: 900; color: #fff; cursor: pointer; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .btn:active { transform: scale(0.97); }
+    .btn-ad { background: linear-gradient(180deg, #f59e0b, #d97706); border: 2px solid #fde047; }
+    .btn-play { background: linear-gradient(180deg, #22c55e, #15803d); border: 2px solid #86efac; font-size: 20px; }
+    .boss-bar { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); width: 260px; background: #09090b; border-radius: 12px; padding: 4px; border: 2px solid #ef4444; z-index: 5; box-shadow: 0 4px 15px rgba(239,68,68,0.5); }
+    .boss-fill { height: 14px; background: linear-gradient(90deg, #dc2626, #f87171); border-radius: 7px; width: 100%; transition: width 0.1s; }
     .boss-txt { text-align: center; font-size: 12px; font-weight: 900; margin-top: 2px; color: #fecaca; }
   </style>
 </head>
@@ -105,24 +105,24 @@
     resize();
 
     const WEAPONS = [
-      { name: '🔫 ВИНТОВКИ', rate: 0.16, mult: 1.0, color: '#38bdf8', w: 5, h: 16 },
-      { name: '⚡ ПЛАЗМОМЕТЫ', rate: 0.12, mult: 1.7, color: '#a855f7', w: 7, h: 20 },
-      { name: '🔥 ЛАЗЕРЫ', rate: 0.09, mult: 2.6, color: '#f97316', w: 9, h: 24 },
-      { name: '🤖 МЕХ-ШТУРМ', rate: 0.06, mult: 4.0, color: '#facc15', w: 12, h: 28 }
+      { name: '🔫 ВИНТОВКИ', rate: 0.15, mult: 1.0, color: '#38bdf8', glow: '#0284c7', w: 5, h: 18 },
+      { name: '⚡ ПЛАЗМОМЕТЫ', rate: 0.11, mult: 1.75, color: '#e879f9', glow: '#9333ea', w: 7, h: 22 },
+      { name: '🔥 ЛАЗЕРЫ', rate: 0.08, mult: 2.7, color: '#fb923c', glow: '#ea580c', w: 9, h: 26 },
+      { name: '🤖 МЕХ-ШТУРМ', rate: 0.055, mult: 4.2, color: '#fde047', glow: '#ca8a04', w: 12, h: 30 }
     ];
 
     let state = 'MENU', adBoost = false, squad = 3, baseDmg = 7, wpnLvl = 0;
-    let playerX = 0, targetX = 0, waveTime = 0, waveLen = 34, shake = 0;
+    let playerX = 0, targetX = 0, waveTime = 0, waveLen = 34, shake = 0, muzzleFlash = 0;
     let bullets = [], zombies = [], gates = [], crates = [], boss = null, particles = [];
     let shootTimer = 0, spawnTimer = 0, gateTimer = 0, roadScroll = 0, animTime = 0;
 
-    // Декорации пустыни на обочинах
+    // Яркие декорации пустыни по бокам моста
     const props = [];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 22; i++) {
       props.push({
         side: i % 2 === 0 ? -1 : 1,
-        z: i * 95 + Math.random() * 40,
-        type: i % 3 === 0 ? 'car' : (i % 2 === 0 ? 'cactus' : 'rock')
+        z: i * 80 + Math.random() * 35,
+        type: i % 4 === 0 ? 'car' : (i % 3 === 0 ? 'sign' : (i % 2 === 0 ? 'cactus' : 'rock'))
       });
     }
 
@@ -153,8 +153,8 @@
     function spawnBurst(x, z, color, count) {
       for (let i = 0; i < count; i++) {
         particles.push({
-          x: x, z: z, vx: (Math.random() - 0.5) * 1.6, vz: (Math.random() - 0.5) * 200,
-          life: 0.3 + Math.random() * 0.25, color: color
+          x: x, z: z, vx: (Math.random() - 0.5) * 1.8, vz: (Math.random() - 0.5) * 220,
+          life: 0.32 + Math.random() * 0.25, color: color
         });
       }
     }
@@ -172,9 +172,9 @@
 
     function spawnMegaBoss() {
       const scale = Math.pow(1.38, Save.level - 1);
-      const hp = Math.floor(650 * scale);
+      const hp = Math.floor(680 * scale);
       boss = { x: -0.1, z: 1500, hp: hp, maxHp: hp, speed: 85, step: 0 };
-      shake = 10;
+      shake = 12;
       document.getElementById('boss-hud').classList.remove('hidden');
       updateBossHUD();
     }
@@ -192,12 +192,12 @@
         const rew = Math.floor(110 * Math.pow(1.28, Save.level - 1));
         Save.coins += rew; Save.level++; Save.write();
         document.getElementById('end-title').textContent = 'МЕГА-БОСС ПОВЕРЖЕН!';
-        document.getElementById('end-title').style.color = '#10b981';
+        document.getElementById('end-title').style.color = '#4ade80';
         document.getElementById('end-reward').textContent = 'Награда: +' + rew + ' 🪙';
       } else {
         Save.coins += 30; Save.write();
         document.getElementById('end-title').textContent = 'ОТРЯД СМЕТЁН';
-        document.getElementById('end-title').style.color = '#ef4444';
+        document.getElementById('end-title').style.color = '#f87171';
         document.getElementById('end-reward').textContent = 'Утешительный приз: +30 🪙';
       }
       updateUI();
@@ -214,80 +214,109 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       animTime += dt;
+      if (muzzleFlash > 0) muzzleFlash -= dt;
 
       ctx.save();
       if (shake > 0) {
-        shake -= dt * 30;
+        shake -= dt * 32;
         ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
       }
 
-      // Небо и горизонт каньона
+      // Яркое закатное небо и солнце
       const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.22);
-      skyGrad.addColorStop(0, '#7c2d12');
-      skyGrad.addColorStop(1, '#ea580c');
+      skyGrad.addColorStop(0, '#0284c7');
+      skyGrad.addColorStop(0.6, '#38bdf8');
+      skyGrad.addColorStop(1, '#fde047');
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, W, H * 0.22);
 
-      // Пески пустыни
+      // Насыщенный золотистый песок пустыни с барханами
       const sandGrad = ctx.createLinearGradient(0, H * 0.21, 0, H);
-      sandGrad.addColorStop(0, '#c2591b');
-      sandGrad.addColorStop(1, '#f59e0b');
+      sandGrad.addColorStop(0, '#f59e0b');
+      sandGrad.addColorStop(0.5, '#ea580c');
+      sandGrad.addColorStop(1, '#c2410c');
       ctx.fillStyle = sandGrad;
       ctx.fillRect(0, H * 0.21, W, H * 0.79);
 
-      // Бетонный мост (3 зоны: левая для пушек, центр для зомби, правая для +1)
-      ctx.fillStyle = '#334155';
+      // Тени барханов на песке
+      ctx.fillStyle = 'rgba(124, 45, 18, 0.22)';
       ctx.beginPath();
-      ctx.moveTo(W * 0.27, H * 0.21); ctx.lineTo(W * 0.73, H * 0.21);
-      ctx.lineTo(W * 1.02, H * 0.92); ctx.lineTo(-W * 0.02, H * 0.92);
+      ctx.ellipse(W * 0.12, H * 0.45, W * 0.25, 35, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(W * 0.88, H * 0.65, W * 0.28, 45, 0.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Асфальт полотна
-      ctx.fillStyle = '#1e293b';
+      // Бетонные отбойники моста (объемные края)
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.26, H * 0.21); ctx.lineTo(W * 0.74, H * 0.21);
+      ctx.lineTo(W * 1.03, H * 0.92); ctx.lineTo(-W * 0.03, H * 0.92);
+      ctx.fill();
+
+      // Темный контрастный асфальт
+      const roadGrad = ctx.createLinearGradient(0, H * 0.21, 0, H * 0.92);
+      roadGrad.addColorStop(0, '#1e293b');
+      roadGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = roadGrad;
       ctx.beginPath();
       ctx.moveTo(W * 0.29, H * 0.21); ctx.lineTo(W * 0.71, H * 0.21);
       ctx.lineTo(W * 0.97, H * 0.92); ctx.lineTo(W * 0.03, H * 0.92);
       ctx.fill();
 
-      // Выделенная правая дорожка под цепочку +1
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.16)';
+      // Светящаяся синяя дорожка справа для цепочки +1
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.24)';
       ctx.beginPath();
       ctx.moveTo(W * 0.57, H * 0.21); ctx.lineTo(W * 0.71, H * 0.21);
       ctx.lineTo(W * 0.97, H * 0.92); ctx.lineTo(W * 0.65, H * 0.92);
       ctx.fill();
 
-      // Разделительные полосы моста
-      if (state === 'PLAY') roadScroll = (roadScroll + 190 * dt) % 160;
-      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      // Разделительная разметка моста
+      if (state === 'PLAY') roadScroll = (roadScroll + 195 * dt) % 160;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
       for (let rz = 160 - roadScroll; rz < 1550; rz += 160) {
         const p1 = proj(-0.32, rz), p2 = proj(-0.32, rz + 70);
-        ctx.fillRect(p1.x - 2 * p1.s, p2.y, 4 * p1.s, p1.y - p2.y);
+        ctx.fillRect(p1.x - 2.5 * p1.s, p2.y, 5 * p1.s, p1.y - p2.y);
         const p3 = proj(0.32, rz), p4 = proj(0.32, rz + 70);
-        ctx.fillRect(p3.x - 2 * p3.s, p4.y, 4 * p3.s, p3.y - p4.y);
+        ctx.fillRect(p3.x - 2.5 * p3.s, p4.y, 5 * p3.s, p3.y - p4.y);
       }
 
-      // Декорации пустыни по бокам моста (кактусы, камни, ржавые авто)
+      // Яркие декорации по бокам (кактусы, ржавые авто, знаки STOP, камни)
       for (let i = 0; i < props.length; i++) {
         const pr = props[i];
         if (state === 'PLAY') {
-          pr.z -= 190 * dt;
-          if (pr.z < 20) pr.z += 1700;
+          pr.z -= 195 * dt;
+          if (pr.z < 20) pr.z += 1750;
         }
-        const px = pr.side * (1.18 + (i % 3) * 0.18);
+        const px = pr.side * (1.16 + (i % 3) * 0.16);
         const p = proj(px, pr.z);
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath(); ctx.ellipse(p.x + 8 * p.s, p.y, 18 * p.s, 6 * p.s, 0, 0, Math.PI * 2); ctx.fill();
+
         if (pr.type === 'cactus') {
-          ctx.fillStyle = '#3f6212';
-          ctx.fillRect(p.x - 5 * p.s, p.y - 34 * p.s, 10 * p.s, 34 * p.s);
-          ctx.fillRect(p.x - 13 * p.s, p.y - 24 * p.s, 8 * p.s, 6 * p.s);
-          ctx.fillRect(p.x + 5 * p.s, p.y - 20 * p.s, 8 * p.s, 6 * p.s);
+          ctx.fillStyle = '#4d7c0f';
+          ctx.fillRect(p.x - 6 * p.s, p.y - 38 * p.s, 12 * p.s, 38 * p.s);
+          ctx.fillStyle = '#65a30d';
+          ctx.fillRect(p.x - 4 * p.s, p.y - 38 * p.s, 5 * p.s, 38 * p.s);
+          ctx.fillRect(p.x - 15 * p.s, p.y - 26 * p.s, 9 * p.s, 7 * p.s);
+          ctx.fillRect(p.x - 15 * p.s, p.y - 34 * p.s, 6 * p.s, 12 * p.s);
+          ctx.fillRect(p.x + 6 * p.s, p.y - 21 * p.s, 9 * p.s, 7 * p.s);
+          ctx.fillRect(p.x + 9 * p.s, p.y - 29 * p.s, 6 * p.s, 12 * p.s);
         } else if (pr.type === 'car') {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(p.x - 26 * p.s, p.y - 16 * p.s, 52 * p.s, 16 * p.s);
           ctx.fillStyle = '#991b1b';
-          ctx.fillRect(p.x - 24 * p.s, p.y - 16 * p.s, 48 * p.s, 16 * p.s);
-          ctx.fillStyle = '#450a0a';
-          ctx.fillRect(p.x - 14 * p.s, p.y - 24 * p.s, 26 * p.s, 9 * p.s);
+          ctx.fillRect(p.x - 15 * p.s, p.y - 26 * p.s, 28 * p.s, 11 * p.s);
+          ctx.fillStyle = '#111';
+          ctx.beginPath(); ctx.arc(p.x - 15 * p.s, p.y, 6 * p.s, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x + 15 * p.s, p.y, 6 * p.s, 0, Math.PI * 2); ctx.fill();
+        } else if (pr.type === 'sign') {
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillRect(p.x - 2 * p.s, p.y - 34 * p.s, 4 * p.s, 34 * p.s);
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(p.x, p.y - 36 * p.s, 10 * p.s, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * p.s; ctx.stroke();
         } else {
-          ctx.fillStyle = '#78350f';
-          ctx.beginPath(); ctx.arc(p.x, p.y - 8 * p.s, 14 * p.s, 0, Math.PI); ctx.fill();
+          ctx.fillStyle = '#9a3412';
+          ctx.beginPath(); ctx.arc(p.x, p.y - 8 * p.s, 15 * p.s, 0, Math.PI); ctx.fill();
         }
       }
 
@@ -295,31 +324,27 @@
         waveTime += dt;
         playerX += (targetX - playerX) * 14 * dt;
 
-        // Поток синих ворот +1 по правой дорожке (как на скриншотах!)
         gateTimer -= dt;
         if (gateTimer <= 0 && !boss) {
-          gateTimer = 0.55;
-          gates.push({ x: 0.62, z: 1500, w: 0.28, val: 1, speed: 210 });
+          gateTimer = 0.52;
+          gates.push({ x: 0.62, z: 1500, w: 0.28, val: 1, speed: 215 });
         }
 
-        // Спавн толп зомби и платформ улучшения оружия
         spawnTimer -= dt;
         if (spawnTimer <= 0 && !boss) {
           if (waveTime >= waveLen) {
             spawnMegaBoss();
           } else {
-            spawnTimer = 2.0;
+            spawnTimer = 1.95;
             const scale = Math.pow(1.32, Save.level - 1);
 
-            // Платформа улучшения оружия на левой полосе
-            if (wpnLvl < WEAPONS.length - 1 && Math.random() < 0.45) {
+            if (wpnLvl < WEAPONS.length - 1 && Math.random() < 0.48) {
               const nextWpn = wpnLvl + 1;
               const needHp = Math.floor((28 + nextWpn * 35) * scale);
               crates.push({ x: -0.58, z: 1520, hp: needHp, maxHp: needHp, targetWpn: nextWpn, speed: 175 });
             }
 
-            // Плотная орда зомби в центре и слева
-            const hordeSize = 7 + Math.min(14, Save.level * 2);
+            const hordeSize = 8 + Math.min(14, Save.level * 2);
             const centerX = -0.15 + (Math.random() - 0.5) * 0.35;
             for (let k = 0; k < hordeSize; k++) {
               zombies.push({
@@ -333,11 +358,11 @@
           }
         }
 
-        // Шквальная стрельба текущего оружия
         const curWpn = WEAPONS[wpnLvl];
         shootTimer -= dt;
         if (shootTimer <= 0) {
           shootTimer = curWpn.rate;
+          muzzleFlash = 0.05;
           const streams = Math.min(8, Math.max(1, Math.ceil(squad / 3)));
           const dmgPerShot = (baseDmg * curWpn.mult * (squad / streams));
           for (let s = 0; s < streams; s++) {
@@ -346,61 +371,46 @@
           }
         }
 
-        // Обработка пуль
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
-          b.z += 1250 * dt;
+          b.z += 1280 * dt;
           let hit = false;
 
-          // Стрельба по платформе улучшения оружия
           for (let c = crates.length - 1; c >= 0; c--) {
             const cr = crates[c];
             if (Math.abs(b.z - cr.z) < 42 && Math.abs(b.x - cr.x) < 0.28) {
-              cr.hp -= b.dmg;
-              hit = true;
+              cr.hp -= b.dmg; hit = true;
               spawnBurst(b.x, cr.z, '#38bdf8', 3);
               if (cr.hp <= 0) {
                 wpnLvl = Math.min(WEAPONS.length - 1, Math.max(wpnLvl, cr.targetWpn));
-                shake = 8;
-                spawnBurst(cr.x, cr.z, '#facc15', 14);
-                updateUI();
+                shake = 9; spawnBurst(cr.x, cr.z, '#fde047', 16); updateUI();
                 crates.splice(c, 1);
               }
               break;
             }
           }
 
-          // Стрельба по зомби
           if (!hit) {
             for (let z = zombies.length - 1; z >= 0; z--) {
               const zb = zombies[z];
               if (Math.abs(b.z - zb.z) < 36 && Math.abs(b.x - zb.x) < 0.16) {
-                zb.hp -= b.dmg;
-                hit = true;
-                spawnBurst(zb.x, zb.z, '#ef4444', 3);
+                zb.hp -= b.dmg; hit = true;
+                spawnBurst(zb.x, zb.z, '#ef4444', 4);
                 if (zb.hp <= 0) zombies.splice(z, 1);
                 break;
               }
             }
           }
 
-          // Стрельба по Мега-Боссу
           if (!hit && boss && Math.abs(b.z - boss.z) < 60 && Math.abs(b.x - boss.x) < 0.36) {
-            boss.hp -= b.dmg;
-            hit = true;
-            updateBossHUD();
-            spawnBurst(b.x, boss.z, '#f97316', 5);
-            if (boss.hp <= 0) {
-              shake = 16;
-              finishLevel(true);
-              break;
-            }
+            boss.hp -= b.dmg; hit = true; updateBossHUD();
+            spawnBurst(b.x, boss.z, '#fb923c', 5);
+            if (boss.hp <= 0) { shake = 18; finishLevel(true); break; }
           }
 
           if (hit || b.z > 1600) bullets.splice(i, 1);
         }
 
-        // Движение ворот +1
         for (let g = gates.length - 1; g >= 0; g--) {
           const gt = gates[g];
           gt.z -= gt.speed * dt;
@@ -413,27 +423,23 @@
           }
         }
 
-        // Движение платформ оружия
         for (let c = crates.length - 1; c >= 0; c--) {
           crates[c].z -= crates[c].speed * dt;
           if (crates[c].z <= 25) crates.splice(c, 1);
         }
 
-        // Наступление зомби
         for (let z = zombies.length - 1; z >= 0; z--) {
           const zb = zombies[z];
           zb.z -= zb.speed * dt;
           zb.x += (playerX - zb.x) * 0.45 * dt;
           if (zb.z <= 26) {
             zombies.splice(z, 1);
-            squad -= 1;
-            shake = 5;
+            squad -= 1; shake = 5;
             spawnBurst(playerX, 18, '#dc2626', 6);
             if (squad <= 0) { finishLevel(false); ctx.restore(); return; }
           }
         }
 
-        // Наступление Мега-Босса
         if (boss) {
           boss.z -= boss.speed * dt;
           boss.x += (playerX - boss.x) * 0.65 * dt;
@@ -441,126 +447,208 @@
           if (boss.z <= 50) { finishLevel(false); ctx.restore(); return; }
         }
       }
-
-      // 1. Отрисовка цепочки синих ворот +1 (от дальних к ближним)
+      // 1. Светящиеся синие ворота +1 справа
       for (let g = 0; g < gates.length; g++) {
         const gt = gates[g];
         const p = proj(gt.x, gt.z);
         const gw = W * 0.25 * p.s, gh = 54 * p.s;
-        ctx.fillStyle = 'rgba(37, 99, 235, 0.72)';
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.78)';
         ctx.fillRect(p.x - gw / 2, p.y - gh, gw, gh);
-        ctx.strokeStyle = '#93c5fd';
-        ctx.lineWidth = Math.max(1.5, 2.5 * p.s);
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = Math.max(2, 3 * p.s);
         ctx.strokeRect(p.x - gw / 2, p.y - gh, gw, gh);
         ctx.fillStyle = '#fff';
-        ctx.font = '900 ' + Math.max(13, Math.floor(23 * p.s)) + 'px sans-serif';
+        ctx.font = '900 ' + Math.max(13, Math.floor(24 * p.s)) + 'px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('+1', p.x, p.y - gh * 0.28);
       }
 
-      // 2. Отрисовка платформ улучшения оружия (слева, как мех-платформа на фото)
+      // 2. Белая туз-платформа и тяжелый экзоскелет слева
       for (let c = 0; c < crates.length; c++) {
         const cr = crates[c];
         const p = proj(cr.x, cr.z);
-        const cw = W * 0.27 * p.s, ch = 22 * p.s;
-        // Платформа-постамент
+        const cw = W * 0.28 * p.s, ch = 20 * p.s;
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(p.x - cw / 2, p.y - ch, cw, ch);
-        ctx.strokeStyle = '#0f172a';
+        ctx.strokeStyle = '#1e293b';
         ctx.lineWidth = 2 * p.s;
         ctx.strokeRect(p.x - cw / 2, p.y - ch, cw, ch);
-        // Фигура супер-бойца / турели на платформе
-        const bh = 68 * p.s, bw = 34 * p.s;
-        ctx.fillStyle = cr.targetWpn === 3 ? '#facc15' : (cr.targetWpn === 2 ? '#f97316' : '#a855f7');
-        ctx.fillRect(p.x - bw / 2, p.y - ch - bh, bw, bh);
-        // Полоска прочности над платформой
-        const pct = Math.max(0, cr.hp / cr.maxHp);
+
+        // Красный символ ромба/туза на платформе
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - ch * 0.85);
+        ctx.lineTo(p.x + 8 * p.s, p.y - ch * 0.5);
+        ctx.lineTo(p.x, p.y - ch * 0.15);
+        ctx.lineTo(p.x - 8 * p.s, p.y - ch * 0.5);
+        ctx.fill();
+
+        // Фигура тяжелого мех-робота на платформе
+        const bh = 74 * p.s, bw = 42 * p.s;
+        const mechColor = cr.targetWpn === 3 ? '#facc15' : (cr.targetWpn === 2 ? '#fb923c' : '#c084fc');
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(p.x - bw * 0.36, p.y - ch - bh * 0.35, bw * 0.28, bh * 0.35);
+        ctx.fillRect(p.x + bw * 0.08, p.y - ch - bh * 0.35, bw * 0.28, bh * 0.35);
+        ctx.fillStyle = mechColor;
+        ctx.fillRect(p.x - bw * 0.48, p.y - ch - bh * 0.82, bw * 0.96, bh * 0.5);
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(p.x - cw * 0.45, p.y - ch - bh - 16 * p.s, cw * 0.9, 10 * p.s);
+        ctx.fillRect(p.x - bw * 0.25, p.y - ch - bh * 0.96, bw * 0.5, bh * 0.18);
         ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(p.x - cw * 0.45, p.y - ch - bh - 16 * p.s, cw * 0.9 * pct, 10 * p.s);
+        ctx.fillRect(p.x - bw * 0.18, p.y - ch - bh * 0.91, bw * 0.36, bh * 0.07);
+
+        // Шкала прочности над роботом
+        const pct = Math.max(0, cr.hp / cr.maxHp);
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(p.x - cw * 0.45, p.y - ch - bh - 18 * p.s, cw * 0.9, 10 * p.s);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(p.x - cw * 0.45, p.y - ch - bh - 18 * p.s, cw * 0.9 * pct, 10 * p.s);
         ctx.fillStyle = '#fff';
         ctx.font = '900 ' + Math.max(10, Math.floor(13 * p.s)) + 'px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(Math.ceil(cr.hp), p.x, p.y - ch - bh - 20 * p.s);
+        ctx.fillText(Math.ceil(cr.hp), p.x, p.y - ch - bh - 22 * p.s);
       }
 
-      // 3. Отрисовка зомби с тенями и анимацией шага
+      // 3. Детализированные шагающие зомби (ноги, торс, вытянутые руки, глаза)
       for (let z = 0; z < zombies.length; z++) {
         const zb = zombies[z];
         const p = proj(zb.x, zb.z);
-        const r = 14 * p.s;
-        const wobble = Math.sin(animTime * 12 + zb.phase) * 3 * p.s;
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 1.1, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#4d7c0f';
-        ctx.fillRect(p.x - r * 0.7 + wobble, p.y - r * 2.1, r * 1.4, r * 1.7);
+        const sc = 15 * p.s;
+        const step = Math.sin(animTime * 13 + zb.phase);
+        const legL = step * 5 * p.s;
+        const legR = -step * 5 * p.s;
+        const sway = step * 2.5 * p.s;
+
+        // Тень на асфальте
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, sc * 1.1, sc * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Шагающие ноги (темные штаны)
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(p.x - sc * 0.45, p.y - sc * 0.9 + legL, sc * 0.34, sc * 0.9);
+        ctx.fillRect(p.x + sc * 0.11, p.y - sc * 0.9 + legR, sc * 0.34, sc * 0.9);
+
+        // Рваный торс зомби
+        ctx.fillStyle = '#3f6212';
+        ctx.fillRect(p.x - sc * 0.58 + sway, p.y - sc * 2.0, sc * 1.16, sc * 1.15);
+        ctx.fillStyle = '#65a30d';
+        ctx.fillRect(p.x - sc * 0.45 + sway, p.y - sc * 1.9, sc * 0.9, sc * 0.6);
+
+        // Вытянутые вперед руки зомби
         ctx.fillStyle = '#84cc16';
-        ctx.beginPath(); ctx.arc(p.x + wobble, p.y - r * 2.4, r * 0.65, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(p.x - sc * 0.78 + sway, p.y - sc * 1.75 + legR * 0.5, sc * 0.24, sc * 0.75);
+        ctx.fillRect(p.x + sc * 0.54 + sway, p.y - sc * 1.75 + legL * 0.5, sc * 0.24, sc * 0.75);
+
+        // Голова и светящиеся красные глаза
+        ctx.fillStyle = '#a3e635';
+        ctx.beginPath(); ctx.arc(p.x + sway, p.y - sc * 2.35, sc * 0.55, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ef4444';
-        ctx.fillRect(p.x - r * 0.3 + wobble, p.y - r * 2.5, r * 0.25, r * 0.2);
-        ctx.fillRect(p.x + r * 0.1 + wobble, p.y - r * 2.5, r * 0.25, r * 0.2);
+        ctx.fillRect(p.x - sc * 0.28 + sway, p.y - sc * 2.45, sc * 0.22, sc * 0.18);
+        ctx.fillRect(p.x + sc * 0.08 + sway, p.y - sc * 2.45, sc * 0.22, sc * 0.18);
       }
 
-      // 4. Отрисовка Мега-Босса
+      // 4. Детализированный Мега-Босс
       if (boss && state === 'PLAY') {
         const bp = proj(boss.x, boss.z);
-        const bw = 110 * bp.s, bh = 145 * bp.s;
-        const stomp = Math.abs(Math.sin(boss.step)) * 10 * bp.s;
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.beginPath(); ctx.ellipse(bp.x, bp.y, bw * 0.65, 18 * bp.s, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#7f1d1d';
-        ctx.fillRect(bp.x - bw * 0.35, bp.y - bh * 0.35, bw * 0.26, bh * 0.35);
-        ctx.fillRect(bp.x + bw * 0.09, bp.y - bh * 0.35, bw * 0.26, bh * 0.35);
+        const bw = 116 * bp.s, bh = 152 * bp.s;
+        const stompL = Math.sin(boss.step) * 10 * bp.s;
+        const stompR = -Math.sin(boss.step) * 10 * bp.s;
+
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.beginPath(); ctx.ellipse(bp.x, bp.y, bw * 0.7, 20 * bp.s, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Мощные шагающие ноги
+        ctx.fillStyle = '#450a0a';
+        ctx.fillRect(bp.x - bw * 0.36, bp.y - bh * 0.36 + stompL, bw * 0.28, bh * 0.36);
+        ctx.fillRect(bp.x + bw * 0.08, bp.y - bh * 0.36 + stompR, bw * 0.28, bh * 0.36);
+
+        // Мускулистый торс и руки
         ctx.fillStyle = '#dc2626';
-        ctx.fillRect(bp.x - bw * 0.48, bp.y - bh * 0.85 - stomp, bw * 0.96, bh * 0.54);
-        ctx.fillStyle = '#fca5a5';
-        ctx.fillRect(bp.x - bw * 0.32, bp.y - bh * 0.78 - stomp, bw * 0.64, bh * 0.32);
+        ctx.fillRect(bp.x - bw * 0.52, bp.y - bh * 0.85, bw * 1.04, bh * 0.52);
         ctx.fillStyle = '#991b1b';
-        ctx.beginPath(); ctx.arc(bp.x, bp.y - bh * 0.94 - stomp, bw * 0.24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(bp.x - bw * 0.68, bp.y - bh * 0.80 + stompR * 0.5, bw * 0.18, bh * 0.45);
+        ctx.fillRect(bp.x + bw * 0.50, bp.y - bh * 0.80 + stompL * 0.5, bw * 0.18, bh * 0.45);
+
+        // Броня и шипы на плечах
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillRect(bp.x - bw * 0.34, bp.y - bh * 0.78, bw * 0.68, bh * 0.32);
+
+        // Голова с рогами и горящими глазами
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath(); ctx.arc(bp.x, bp.y - bh * 0.94, bw * 0.24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(bp.x - bw * 0.14, bp.y - bh * 0.96, bw * 0.1, bw * 0.06);
+        ctx.fillRect(bp.x + bw * 0.04, bp.y - bh * 0.96, bw * 0.1, bw * 0.06);
       }
 
-      // 5. Трассирующие выстрелы и вспышки
+      // 5. Неоновые трассеры выстрелов со свечением
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < bullets.length; i++) {
         const b = bullets[i];
         const bp = proj(b.x, b.z);
         const wInfo = WEAPONS[b.wpn];
-        ctx.fillStyle = wInfo.color;
-        ctx.fillRect(bp.x - (wInfo.w / 2) * bp.s, bp.y - wInfo.h * bp.s, wInfo.w * bp.s, wInfo.h * bp.s);
+        ctx.fillStyle = wInfo.glow;
+        ctx.fillRect(bp.x - (wInfo.w * 0.9) * bp.s, bp.y - wInfo.h * 1.2 * bp.s, wInfo.w * 1.8 * bp.s, wInfo.h * 1.4 * bp.s);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bp.x - (wInfo.w * 0.35) * bp.s, bp.y - wInfo.h * bp.s, wInfo.w * 0.7 * bp.s, wInfo.h * bp.s);
       }
+      ctx.restore();
 
-      // 6. Частицы взрывов
+      // 6. Яркие частицы взрывов
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.x += pt.vx * dt; pt.z += pt.vz * dt; pt.life -= dt;
         if (pt.life <= 0) { particles.splice(i, 1); continue; }
         const pp = proj(pt.x, pt.z);
         ctx.fillStyle = pt.color;
-        ctx.fillRect(pp.x, pp.y - 14 * pp.s, 6 * pp.s, 6 * pp.s);
+        ctx.fillRect(pp.x, pp.y - 14 * pp.s, 7 * pp.s, 7 * pp.s);
       }
 
-      // 7. Отрисовка отряда бойцов внизу рубежа
+      // 7. Детализированные штурмовики отряда внизу рубежа
       const pp = proj(playerX, 0);
       const showUnits = Math.min(30, Math.max(1, squad));
+      const wColor = WEAPONS[wpnLvl].color;
       for (let i = 0; i < showUnits; i++) {
         const row = Math.floor(i / 6);
         const col = (i % 6) - 2.5;
-        const ux = pp.x + col * 14;
-        const uy = pp.y - 8 + row * 10;
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.beginPath(); ctx.ellipse(ux, uy + 4, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ec4899';
-        ctx.beginPath(); ctx.arc(ux, uy, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fbcfe8';
-        ctx.beginPath(); ctx.arc(ux, uy - 3, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = WEAPONS[wpnLvl].color;
-        ctx.fillRect(ux - 2, uy - 12, 4, 8);
+        const ux = pp.x + col * 15;
+        const uy = pp.y - 8 + row * 11;
+
+        // Тень штурмовика
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath(); ctx.ellipse(ux, uy + 6, 8, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Ноги
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(ux - 4, uy + 1, 3, 5);
+        ctx.fillRect(ux + 1, uy + 1, 3, 5);
+
+        // Яркая малиново-красная броня
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(ux - 6, uy - 7, 12, 9);
+
+        // Шлем и белый визор
+        ctx.fillStyle = '#ffe4e6';
+        ctx.beginPath(); ctx.arc(ux, uy - 10, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(ux - 3, uy - 11, 6, 2);
+
+        // Ствол оружия и вспышка при выстреле
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(ux + 4, uy - 13, 3, 10);
+        if (muzzleFlash > 0) {
+          ctx.fillStyle = wColor;
+          ctx.beginPath(); ctx.arc(ux + 5.5, uy - 15, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
       }
 
+      // Счетчик живых бойцов
       ctx.fillStyle = '#fff';
       ctx.font = '900 18px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('👥 ' + squad, pp.x, pp.y - 36);
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 6;
+      ctx.fillText('👥 ' + squad, pp.x, pp.y - 38);
 
       ctx.restore();
       requestAnimationFrame(loop);
