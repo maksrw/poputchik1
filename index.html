@@ -3,59 +3,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Отряд: Штурм</title>
-  <link rel="stylesheet" href="style.css">
+  <title>ОТРЯД: ШТУРМ</title>
   <script src="/sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body { background: #11131a; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; touch-action: none; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .hud { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; z-index: 5; pointer-events: none; }
+    .badge { background: rgba(20, 24, 36, 0.85); padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+    .overlay { position: fixed; inset: 0; background: rgba(13, 15, 22, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 10; text-align: center; }
+    .hidden { display: none !important; }
+    h1 { font-size: 34px; font-weight: 900; letter-spacing: 1px; margin-bottom: 8px; }
+    .sub { color: #9aa4b8; font-size: 15px; margin-bottom: 24px; }
+    .upgrades { display: flex; gap: 12px; width: 100%; max-width: 380px; margin-bottom: 18px; }
+    .card { flex: 1; background: #1c2230; border: 1px solid #2e374d; border-radius: 14px; padding: 14px 10px; cursor: pointer; }
+    .card:active { transform: scale(0.97); }
+    .card-title { font-size: 12px; color: #9aa4b8; font-weight: 700; margin-bottom: 6px; }
+    .card-val { font-size: 20px; font-weight: 800; color: #4da6ff; margin-bottom: 10px; }
+    .card-cost { display: inline-block; background: #f59e0b; color: #111; font-weight: 800; font-size: 14px; padding: 4px 12px; border-radius: 20px; }
+    .btn { width: 100%; max-width: 380px; border: none; border-radius: 14px; padding: 16px; font-size: 18px; font-weight: 900; color: #fff; cursor: pointer; margin-bottom: 12px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-ad { background: linear-gradient(180deg, #f59e0b, #d97706); }
+    .btn-play { background: linear-gradient(180deg, #10b981, #059669); font-size: 20px; }
+    .boss-bar { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); width: 240px; background: #1e2433; border-radius: 10px; padding: 4px; border: 1px solid #ef4444; z-index: 5; }
+    .boss-fill { height: 14px; background: #ef4444; border-radius: 6px; width: 100%; transition: width 0.1s; }
+    .boss-txt { text-align: center; font-size: 12px; font-weight: 800; margin-top: 2px; }
+  </style>
 </head>
 <body>
-
-<div id="game-container">
-  <canvas id="gameCanvas"></canvas>
-
-  <div id="hud">
-    <div class="badge">🚩 УР. <span id="lvl-num">1</span></div>
-    <div class="badge">🪙 <span id="coins-num">0</span></div>
-    <div class="badge" id="sound-btn">🔊</div>
+  <div class="hud">
+    <div class="badge">УРОВЕНЬ <span id="ui-lvl">1</span></div>
+    <div class="badge">🪙 <span id="ui-coins">0</span></div>
   </div>
 
-  <div id="boss-hud">
-    <div id="boss-name">БОСС</div>
-    <div id="boss-bar-bg">
-      <div id="boss-bar-fill"></div>
-      <div id="boss-hp-text">1000 / 1000</div>
-    </div>
+  <div id="boss-hud" class="boss-bar hidden">
+    <div id="boss-fill" class="boss-fill"></div>
+    <div id="boss-txt" class="boss-txt">БОСС</div>
   </div>
+
+  <canvas id="game"></canvas>
 
   <div id="start-screen" class="overlay">
     <h1>ОТРЯД: ШТУРМ</h1>
-    <div class="subtitle">Стреляй, умножай отряд, круши боссов!</div>
-
-    <div class="upgrades-grid">
-      <div class="upg-card" id="upg-squad">
-        <div class="upg-title">👥 СТАРТ ОТРЯДА</div>
-        <div class="upg-val" id="squad-lvl-val">1 боец</div>
-        <div class="upg-cost" id="squad-cost">🪙 50</div>
+    <div class="sub">Стреляй, умножай отряд, круши боссов!</div>
+    <div class="upgrades">
+      <div class="card" id="upg-squad">
+        <div class="card-title">👥 СТАРТ ОТРЯДА</div>
+        <div class="card-val" id="val-squad">1 боец</div>
+        <div class="card-cost" id="cost-squad">🪙 50</div>
       </div>
-      <div class="upg-card" id="upg-dmg">
-        <div class="upg-title">🔥 УРОН ПУШЕК</div>
-        <div class="upg-val" id="dmg-lvl-val">Ур. 1</div>
-        <div class="upg-cost" id="dmg-cost">🪙 50</div>
+      <div class="card" id="upg-dmg">
+        <div class="card-title">🔥 УРОН ПУШЕК</div>
+        <div class="card-val" id="val-dmg">Ур. 1</div>
+        <div class="card-cost" id="cost-dmg">🪙 50</div>
       </div>
     </div>
-
-    <button class="btn-main btn-ad" id="ad-boost-btn">🎬 +50% К ОТРЯДУ (РЕКЛАМА)</button>
-    <button class="btn-main btn-play" id="start-btn">В БОЙ!</button>
+    <button class="btn btn-ad" id="btn-ad">🎬 +50% К ОТРЯДУ (РЕКЛАМА)</button>
+    <button class="btn btn-play" id="btn-play">В БОЙ!</button>
   </div>
 
   <div id="end-screen" class="overlay hidden">
-    <div class="result-title" id="end-title">ПОБЕДА!</div>
-    <div class="reward-box" id="end-reward">Награда: +100 🪙</div>
-    <button class="btn-main btn-play" id="next-btn">ДАЛЬШЕ</button>
+    <h1 id="end-title">ПОБЕДА!</h1>
+    <div class="sub" id="end-reward">Награда: +85 🪙</div>
+    <button class="btn btn-play" id="btn-next">ДАЛЬШЕ</button>
   </div>
-</div>
-  <script>
-    window.onerror = function(m, u, l) { alert('Ошибка в строке ' + l + ': ' + m); };
-  </script>
   <script>
     let ysdk = null;
     if (typeof YaGames !== 'undefined') {
@@ -83,14 +94,9 @@
         localStorage.setItem('st_dmg', this.dmgLvl);
       }
     };
-        let canvas = document.getElementById('game') || document.querySelector('canvas');
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvas.id = 'game';
-      document.body.prepend(canvas);
-    }
+
+    const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
-    
     let W = 360, H = 640;
     function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
     window.addEventListener('resize', resize);
@@ -171,7 +177,6 @@
       document.getElementById('end-screen').classList.remove('hidden');
       if (ysdk && ysdk.adv) ysdk.adv.showFullscreenAdv();
     }
-
     function proj(x, zRel) {
       const p = 320 / (zRel + 320);
       return { x: W / 2 + x * (W * 0.42) * p, y: H * 0.25 + (H * 0.62) * p, s: p };
