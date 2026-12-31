@@ -7,32 +7,32 @@
   <script src="/sdk.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body { background: #11131a; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; touch-action: none; }
+    body { background: #c96a2b; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; touch-action: none; }
     canvas { display: block; width: 100vw; height: 100vh; }
-    .hud { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; z-index: 5; pointer-events: none; }
-    .badge { background: rgba(20, 24, 36, 0.85); padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
-    .overlay { position: fixed; inset: 0; background: rgba(13, 15, 22, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 10; text-align: center; }
+    .hud { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; font-weight: 800; font-size: 17px; z-index: 5; pointer-events: none; }
+    .badge { background: rgba(20, 22, 28, 0.88); padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .overlay { position: fixed; inset: 0; background: rgba(18, 16, 15, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 10; text-align: center; }
     .hidden { display: none !important; }
-    h1 { font-size: 34px; font-weight: 900; letter-spacing: 1px; margin-bottom: 8px; }
-    .sub { color: #9aa4b8; font-size: 15px; margin-bottom: 24px; }
+    h1 { font-size: 32px; font-weight: 900; letter-spacing: 1px; margin-bottom: 8px; color: #ffedd5; }
+    .sub { color: #d6c3b3; font-size: 15px; margin-bottom: 24px; }
     .upgrades { display: flex; gap: 12px; width: 100%; max-width: 380px; margin-bottom: 18px; }
-    .card { flex: 1; background: #1c2230; border: 1px solid #2e374d; border-radius: 14px; padding: 14px 10px; cursor: pointer; }
+    .card { flex: 1; background: #29221e; border: 1px solid #4a3b32; border-radius: 14px; padding: 14px 10px; cursor: pointer; }
     .card:active { transform: scale(0.97); }
-    .card-title { font-size: 12px; color: #9aa4b8; font-weight: 700; margin-bottom: 6px; }
-    .card-val { font-size: 20px; font-weight: 800; color: #4da6ff; margin-bottom: 10px; }
+    .card-title { font-size: 12px; color: #d6c3b3; font-weight: 700; margin-bottom: 6px; }
+    .card-val { font-size: 20px; font-weight: 800; color: #38bdf8; margin-bottom: 10px; }
     .card-cost { display: inline-block; background: #f59e0b; color: #111; font-weight: 800; font-size: 14px; padding: 4px 12px; border-radius: 20px; }
     .btn { width: 100%; max-width: 380px; border: none; border-radius: 14px; padding: 16px; font-size: 18px; font-weight: 900; color: #fff; cursor: pointer; margin-bottom: 12px; }
     .btn:active { transform: scale(0.98); }
     .btn-ad { background: linear-gradient(180deg, #f59e0b, #d97706); }
     .btn-play { background: linear-gradient(180deg, #10b981, #059669); font-size: 20px; }
-    .boss-bar { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); width: 240px; background: #1e2433; border-radius: 10px; padding: 4px; border: 1px solid #ef4444; z-index: 5; }
+    .boss-bar { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); width: 250px; background: #1c1917; border-radius: 10px; padding: 4px; border: 2px solid #ef4444; z-index: 5; }
     .boss-fill { height: 14px; background: #ef4444; border-radius: 6px; width: 100%; transition: width 0.1s; }
     .boss-txt { text-align: center; font-size: 12px; font-weight: 800; margin-top: 2px; }
   </style>
 </head>
 <body>
   <div class="hud">
-    <div class="badge">УРОВЕНЬ <span id="ui-lvl">1</span></div>
+    <div class="badge">ВОЛНА <span id="ui-lvl">1</span></div>
     <div class="badge">🪙 <span id="ui-coins">0</span></div>
   </div>
 
@@ -44,16 +44,16 @@
   <canvas id="game"></canvas>
 
   <div id="start-screen" class="overlay">
-    <h1>ОТРЯД: ШТУРМ</h1>
-    <div class="sub">Стреляй, умножай отряд, круши боссов!</div>
+    <h1>ОТРЯД: ОБОРОНА МОСТА</h1>
+    <div class="sub">Держи рубеж! Расстреливай ворота и толпы зомби!</div>
     <div class="upgrades">
       <div class="card" id="upg-squad">
-        <div class="card-title">👥 СТАРТ ОТРЯДА</div>
-        <div class="card-val" id="val-squad">1 боец</div>
+        <div class="card-title">👥 ОТРЯД</div>
+        <div class="card-val" id="val-squad">3 бойца</div>
         <div class="card-cost" id="cost-squad">🪙 50</div>
       </div>
       <div class="card" id="upg-dmg">
-        <div class="card-title">🔥 УРОН ПУШЕК</div>
+        <div class="card-title">🔫 СКОРОСТРЕЛЬНОСТЬ</div>
         <div class="card-val" id="val-dmg">Ур. 1</div>
         <div class="card-cost" id="cost-dmg">🪙 50</div>
       </div>
@@ -63,8 +63,8 @@
   </div>
 
   <div id="end-screen" class="overlay hidden">
-    <h1 id="end-title">ПОБЕДА!</h1>
-    <div class="sub" id="end-reward">Награда: +85 🪙</div>
+    <h1 id="end-title">ВОЛНА ОТБИТА!</h1>
+    <div class="sub" id="end-reward">Награда: +90 🪙</div>
     <button class="btn btn-play" id="btn-next">ДАЛЬШЕ</button>
   </div>
   <script>
@@ -83,15 +83,15 @@
     }
 
     const Save = {
-      coins: Number(localStorage.getItem('st_coins')) || 0,
-      level: Number(localStorage.getItem('st_level')) || 1,
-      squadLvl: Number(localStorage.getItem('st_squad')) || 1,
-      dmgLvl: Number(localStorage.getItem('st_dmg')) || 1,
+      coins: Number(localStorage.getItem('bd_coins')) || 0,
+      level: Number(localStorage.getItem('bd_level')) || 1,
+      squadLvl: Number(localStorage.getItem('bd_squad')) || 1,
+      dmgLvl: Number(localStorage.getItem('bd_dmg')) || 1,
       write: function() {
-        localStorage.setItem('st_coins', this.coins);
-        localStorage.setItem('st_level', this.level);
-        localStorage.setItem('st_squad', this.squadLvl);
-        localStorage.setItem('st_dmg', this.dmgLvl);
+        localStorage.setItem('bd_coins', this.coins);
+        localStorage.setItem('bd_level', this.level);
+        localStorage.setItem('bd_squad', this.squadLvl);
+        localStorage.setItem('bd_dmg', this.dmgLvl);
       }
     };
 
@@ -102,17 +102,19 @@
     window.addEventListener('resize', resize);
     resize();
 
-    let state = 'MENU', adBoost = false, squad = 1, dmg = 10;
-    let playerX = 0, targetX = 0, dist = 0, levelLen = 1800;
-    let bullets = [], entities = [], boss = null, shootTimer = 0;
+    let state = 'MENU', adBoost = false, squad = 3, dmg = 8, mechTimer = 0;
+    let playerX = 0, targetX = 0, waveTime = 0, waveLen = 28;
+    let bullets = [], zombies = [], gates = [], crates = [], boss = null, particles = [];
+    let shootTimer = 0, spawnTimer = 0, roadScroll = 0;
 
+    function startCount() { return 2 + Save.squadLvl; }
     function squadCost() { return Math.floor(50 * Math.pow(1.45, Save.squadLvl - 1)); }
     function dmgCost() { return Math.floor(50 * Math.pow(1.45, Save.dmgLvl - 1)); }
 
     function updateUI() {
       document.getElementById('ui-lvl').textContent = Save.level;
       document.getElementById('ui-coins').textContent = Save.coins;
-      document.getElementById('val-squad').textContent = Save.squadLvl + ' боец';
+      document.getElementById('val-squad').textContent = startCount() + ' бойцов';
       document.getElementById('cost-squad').textContent = '🪙 ' + squadCost();
       document.getElementById('val-dmg').textContent = 'Ур. ' + Save.dmgLvl;
       document.getElementById('cost-dmg').textContent = '🪙 ' + dmgCost();
@@ -123,63 +125,67 @@
     window.addEventListener('pointerdown', function(e) { dragging = true; lastTouchX = e.clientX; });
     window.addEventListener('pointermove', function(e) {
       if (!dragging || state !== 'PLAY') return;
-      targetX = Math.max(-0.85, Math.min(0.85, targetX + (e.clientX - lastTouchX) / (W * 0.35)));
+      targetX = Math.max(-0.82, Math.min(0.82, targetX + (e.clientX - lastTouchX) / (W * 0.34)));
       lastTouchX = e.clientX;
     });
     window.addEventListener('pointerup', function() { dragging = false; });
 
-    function startLevel() {
-      state = 'PLAY'; dist = 0; playerX = 0; targetX = 0;
-      bullets = []; entities = [];
-      squad = adBoost ? Math.ceil(Save.squadLvl * 1.5) : Save.squadLvl;
-      adBoost = false;
-      dmg = 10 + (Save.dmgLvl - 1) * 6;
-      const scale = Math.pow(1.3, Save.level - 1);
-
-      for (let r = 1; r <= 6; r++) {
-        const z = r * 260;
-        const good = Math.random() > 0.4;
-        entities.push({ type: 'GATE', z: z, x: -0.45, w: 0.42, op: good ? '+' : '-', val: good ? 3 + Save.level : 2 + Save.level, passed: false });
-        entities.push({ type: 'GATE', z: z, x: 0.45, w: 0.42, op: !good ? 'x' : '-', val: !good ? 2 : 2 + Save.level, passed: false });
-        if (r % 2 === 0) {
-          entities.push({ type: 'ENEMY', z: z + 130, x: (Math.random() - 0.5) * 1.1, hp: Math.floor(40 * scale), passed: false });
-        }
+    function spawnBurst(x, z, color, count) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: x, z: z, vx: (Math.random() - 0.5) * 1.4, vz: (Math.random() - 0.5) * 180,
+          life: 0.35 + Math.random() * 0.2, color: color
+        });
       }
-      const bossHp = Math.floor(220 * scale);
-      boss = { z: levelLen, hp: bossHp, maxHp: bossHp };
+    }
+
+    function startLevel() {
+      state = 'PLAY'; waveTime = 0; playerX = 0; targetX = 0; mechTimer = 0;
+      bullets = []; zombies = []; gates = []; crates = []; particles = []; boss = null;
+      squad = adBoost ? Math.ceil(startCount() * 1.5) : startCount();
+      adBoost = false;
+      dmg = 8 + (Save.dmgLvl - 1) * 4;
+      document.getElementById('boss-hud').classList.add('hidden');
+      updateUI();
+    }
+
+    function spawnBoss() {
+      const scale = Math.pow(1.32, Save.level - 1);
+      const hp = Math.floor(380 * scale);
+      boss = { x: 0, z: 1450, hp: hp, maxHp: hp, speed: 95 };
       document.getElementById('boss-hud').classList.remove('hidden');
       updateBossHUD();
-      updateUI();
     }
 
     function updateBossHUD() {
       if (!boss) return;
       document.getElementById('boss-fill').style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + '%';
-      document.getElementById('boss-txt').textContent = 'БОСС: ' + Math.max(0, Math.ceil(boss.hp));
+      document.getElementById('boss-txt').textContent = 'ГИГАНТ: ' + Math.max(0, Math.ceil(boss.hp));
     }
 
     function finishLevel(win) {
       state = 'END';
       document.getElementById('boss-hud').classList.add('hidden');
       if (win) {
-        const rew = Math.floor(85 * Math.pow(1.25, Save.level - 1));
+        const rew = Math.floor(90 * Math.pow(1.25, Save.level - 1));
         Save.coins += rew; Save.level++; Save.write();
-        document.getElementById('end-title').textContent = 'БОСС ПОВЕРЖЕН!';
+        document.getElementById('end-title').textContent = 'РУБЕЖ УДЕРЖАН!';
         document.getElementById('end-title').style.color = '#10b981';
         document.getElementById('end-reward').textContent = 'Награда: +' + rew + ' 🪙';
       } else {
-        Save.coins += 20; Save.write();
-        document.getElementById('end-title').textContent = 'ОТРЯД РАЗБИТ';
+        Save.coins += 25; Save.write();
+        document.getElementById('end-title').textContent = 'ПРОРЫВ ОБОРОНЫ';
         document.getElementById('end-title').style.color = '#ef4444';
-        document.getElementById('end-reward').textContent = 'Утешительный приз: +20 🪙';
+        document.getElementById('end-reward').textContent = 'Утешительный приз: +25 🪙';
       }
       updateUI();
       document.getElementById('end-screen').classList.remove('hidden');
       if (ysdk && ysdk.adv) ysdk.adv.showFullscreenAdv();
     }
+
     function proj(x, zRel) {
-      const p = 320 / (zRel + 320);
-      return { x: W / 2 + x * (W * 0.42) * p, y: H * 0.25 + (H * 0.62) * p, s: p };
+      const p = 340 / (zRel + 340);
+      return { x: W / 2 + x * (W * 0.43) * p, y: H * 0.22 + (H * 0.65) * p, s: p };
     }
 
     let lastTime = performance.now();
@@ -187,118 +193,276 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      ctx.fillStyle = '#131722';
+      // Фон пустыни
+      ctx.fillStyle = '#d97736';
       ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#b8561e';
+      ctx.fillRect(0, 0, W, H * 0.22);
 
-      ctx.fillStyle = '#1e2536';
+      // Бетонный мост с бортиками
+      ctx.fillStyle = '#475569';
       ctx.beginPath();
-      ctx.moveTo(W * 0.35, H * 0.25); ctx.lineTo(W * 0.65, H * 0.25);
-      ctx.lineTo(W * 0.96, H * 0.88); ctx.lineTo(W * 0.04, H * 0.88);
+      ctx.moveTo(W * 0.30, H * 0.22); ctx.lineTo(W * 0.70, H * 0.22);
+      ctx.lineTo(W * 0.99, H * 0.90); ctx.lineTo(W * 0.01, H * 0.90);
       ctx.fill();
 
-      if (state === 'PLAY') {
-        dist += 210 * dt;
-        playerX += (targetX - playerX) * 12 * dt;
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.32, H * 0.22); ctx.lineTo(W * 0.68, H * 0.22);
+      ctx.lineTo(W * 0.94, H * 0.90); ctx.lineTo(W * 0.06, H * 0.90);
+      ctx.fill();
 
-        shootTimer -= dt;
-        if (shootTimer <= 0) {
-          shootTimer = 0.22;
-          const streams = Math.min(5, Math.ceil(squad / 4));
-          for (let s = 0; s < streams; s++) {
-            bullets.push({ x: playerX + (s - (streams - 1) / 2) * 0.08, z: 0, dmg: dmg * (squad / streams) });
+      // Дорожная разметка
+      if (state === 'PLAY') roadScroll = (roadScroll + 160 * dt) % 200;
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      for (let rz = 200 - roadScroll; rz < 1500; rz += 200) {
+        const p1 = proj(0, rz), p2 = proj(0, rz + 80);
+        ctx.fillRect(p1.x - 3 * p1.s, p2.y, 6 * p1.s, p1.y - p2.y);
+      }
+
+      if (state === 'PLAY') {
+        waveTime += dt;
+        if (mechTimer > 0) mechTimer -= dt;
+        playerX += (targetX - playerX) * 14 * dt;
+
+        // Генерация волн зомби, ворот и ящиков с мех-броней
+        spawnTimer -= dt;
+        if (spawnTimer <= 0 && !boss) {
+          if (waveTime >= waveLen) {
+            spawnBoss();
+          } else {
+            spawnTimer = 2.1;
+            const scale = Math.pow(1.25, Save.level - 1);
+            // Ворота справа или слева (начинаются с минуса, расстрелом качаются в плюс!)
+            const gSide = Math.random() > 0.5 ? 0.48 : -0.48;
+            gates.push({ x: gSide, z: 1450, w: 0.42, val: -Math.floor(4 + Save.level * 1.5), speed: 155 });
+
+            // Толпа зомби на соседней полосе
+            const zSide = -gSide;
+            const count = 5 + Math.min(10, Save.level);
+            for (let k = 0; k < count; k++) {
+              zombies.push({
+                x: zSide + (Math.random() - 0.5) * 0.48,
+                z: 1450 + Math.random() * 140,
+                hp: Math.floor(18 * scale),
+                speed: 165 + Math.random() * 25
+              });
+            }
+
+            // Периодически появляется платформа с Мех-броней
+            if (Math.random() < 0.25) {
+              crates.push({ x: (Math.random() - 0.5) * 0.6, z: 1520, hp: Math.floor(35 * scale), speed: 155 });
+            }
           }
         }
 
+        // Непрерывный шквальный огонь отряда
+        shootTimer -= dt;
+        const fireRate = mechTimer > 0 ? 0.08 : 0.14;
+        if (shootTimer <= 0) {
+          shootTimer = fireRate;
+          const streams = Math.min(7, Math.max(1, Math.ceil(squad / 3)));
+          const power = (dmg * (squad / streams)) * (mechTimer > 0 ? 2.2 : 1);
+          for (let s = 0; s < streams; s++) {
+            const off = (s - (streams - 1) / 2) * 0.075;
+            bullets.push({ x: playerX + off, z: 20, dmg: power, mech: mechTimer > 0 });
+          }
+        }
+
+        // Полет пуль и попадания
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
-          b.z += 950 * dt;
+          b.z += 1150 * dt;
           let hit = false;
-          for (let j = 0; j < entities.length; j++) {
-            const ent = entities[j];
-            if (!ent.passed && ent.type === 'ENEMY' && Math.abs(b.z - (ent.z - dist)) < 35 && Math.abs(b.x - ent.x) < 0.25) {
-              ent.hp -= b.dmg; hit = true;
-              if (ent.hp <= 0) ent.passed = true;
+
+          // Попадание в ворота (увеличивает их значение!)
+          for (let g = 0; g < gates.length; g++) {
+            const gt = gates[g];
+            if (Math.abs(b.z - gt.z) < 35 && Math.abs(b.x - gt.x) < gt.w) {
+              gt.val += 1;
+              hit = true;
+              spawnBurst(b.x, gt.z, '#38bdf8', 2);
               break;
             }
           }
-          if (!hit && boss && b.z >= (boss.z - dist) - 30) {
-            boss.hp -= b.dmg; hit = true; updateBossHUD();
-            if (boss.hp <= 0) { finishLevel(true); break; }
-          }
-          if (hit || b.z > 1600) bullets.splice(i, 1);
-        }
 
-        for (let j = 0; j < entities.length; j++) {
-          const ent = entities[j];
-          if (ent.passed) continue;
-          if (ent.z - dist <= 10) {
-            ent.passed = true;
-            if (ent.type === 'GATE' && Math.abs(playerX - ent.x) < ent.w) {
-              if (ent.op === '+') squad += ent.val;
-              if (ent.op === 'x') squad *= ent.val;
-              if (ent.op === '-') squad -= ent.val;
-              squad = Math.floor(squad);
-              if (squad <= 0) finishLevel(false);
-            } else if (ent.type === 'ENEMY' && Math.abs(playerX - ent.x) < 0.28) {
-              squad -= Math.ceil(ent.hp / 15);
-              if (squad <= 0) finishLevel(false);
+          // Попадание в ящик с мех-броней
+          if (!hit) {
+            for (let c = crates.length - 1; c >= 0; c--) {
+              const cr = crates[c];
+              if (Math.abs(b.z - cr.z) < 40 && Math.abs(b.x - cr.x) < 0.24) {
+                cr.hp -= b.dmg;
+                hit = true;
+                spawnBurst(cr.x, cr.z, '#facc15', 3);
+                if (cr.hp <= 0) {
+                  mechTimer = 7;
+                  crates.splice(c, 1);
+                }
+                break;
+              }
             }
           }
+
+          // Попадание в зомби
+          if (!hit) {
+            for (let z = zombies.length - 1; z >= 0; z--) {
+              const zb = zombies[z];
+              if (Math.abs(b.z - zb.z) < 35 && Math.abs(b.x - zb.x) < 0.16) {
+                zb.hp -= b.dmg;
+                hit = true;
+                spawnBurst(zb.x, zb.z, '#ef4444', 3);
+                if (zb.hp <= 0) zombies.splice(z, 1);
+                break;
+              }
+            }
+          }
+
+          // Попадание в гигантского босса
+          if (!hit && boss && Math.abs(b.z - boss.z) < 55 && Math.abs(b.x - boss.x) < 0.35) {
+            boss.hp -= b.dmg;
+            hit = true;
+            updateBossHUD();
+            spawnBurst(b.x, boss.z, '#f97316', 4);
+            if (boss.hp <= 0) { finishLevel(true); break; }
+          }
+
+          if (hit || b.z > 1550) bullets.splice(i, 1);
         }
-        if (state === 'PLAY' && boss && boss.z - dist <= 30) finishLevel(false);
+
+        // Движение ворот к отряду
+        for (let g = gates.length - 1; g >= 0; g--) {
+          const gt = gates[g];
+          gt.z -= gt.speed * dt;
+          if (gt.z <= 25) {
+            if (Math.abs(playerX - gt.x) < gt.w + 0.1) {
+              squad += gt.val;
+              if (squad <= 0) { finishLevel(false); return; }
+            }
+            gates.splice(g, 1);
+          }
+        }
+
+        // Движение ящиков к отряду
+        for (let c = crates.length - 1; c >= 0; c--) {
+          crates[c].z -= crates[c].speed * dt;
+          if (crates[c].z <= 20) crates.splice(c, 1);
+        }
+
+        // Наступление зомби на рубеж
+        for (let z = zombies.length - 1; z >= 0; z--) {
+          const zb = zombies[z];
+          zb.z -= zb.speed * dt;
+          // Зомби слегка стягиваются к позиции отряда
+          zb.x += (playerX - zb.x) * 0.4 * dt;
+          if (zb.z <= 25) {
+            zombies.splice(z, 1);
+            squad -= 1;
+            spawnBurst(playerX, 20, '#ef4444', 5);
+            if (squad <= 0) { finishLevel(false); return; }
+          }
+        }
+
+        // Наступление босса
+        if (boss) {
+          boss.z -= boss.speed * dt;
+          boss.x += (playerX - boss.x) * 0.6 * dt;
+          if (boss.z <= 45) { finishLevel(false); return; }
+        }
       }
 
-      for (let j = 0; j < entities.length; j++) {
-        const ent = entities[j];
-        if (ent.passed) continue;
-        const dz = ent.z - dist;
-        if (dz < 0 || dz > 1600) continue;
-        const p = proj(ent.x, dz);
-        if (ent.type === 'GATE') {
-          const gw = W * 0.36 * p.s, gh = 56 * p.s;
-          ctx.fillStyle = ent.op === '-' ? 'rgba(239,68,68,0.75)' : 'rgba(59,130,246,0.75)';
-          ctx.fillRect(p.x - gw / 2, p.y - gh, gw, gh);
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold ' + Math.max(12, Math.floor(20 * p.s)) + 'px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(ent.op + ent.val, p.x, p.y - gh * 0.35);
-        } else if (ent.type === 'ENEMY') {
-          const r = 24 * p.s;
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.arc(p.x, p.y - r, r, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold ' + Math.max(10, Math.floor(13 * p.s)) + 'px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(Math.ceil(ent.hp), p.x, p.y - r * 2.2);
-        }
+      // Отрисовка ворот (от дальних к ближним)
+      for (let g = 0; g < gates.length; g++) {
+        const gt = gates[g];
+        const p = proj(gt.x, gt.z);
+        const gw = W * 0.36 * p.s, gh = 62 * p.s;
+        ctx.fillStyle = gt.val >= 0 ? 'rgba(37, 99, 235, 0.82)' : 'rgba(220, 38, 38, 0.82)';
+        ctx.fillRect(p.x - gw / 2, p.y - gh, gw, gh);
+        ctx.strokeStyle = gt.val >= 0 ? '#93c5fd' : '#fca5a5';
+        ctx.lineWidth = Math.max(1, 3 * p.s);
+        ctx.strokeRect(p.x - gw / 2, p.y - gh, gw, gh);
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 ' + Math.max(13, Math.floor(24 * p.s)) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText((gt.val >= 0 ? '+' : '') + gt.val, p.x, p.y - gh * 0.32);
       }
 
+      // Отрисовка ящиков мех-брони
+      for (let c = 0; c < crates.length; c++) {
+        const cr = crates[c];
+        const p = proj(cr.x, cr.z);
+        const cw = 54 * p.s, ch = 44 * p.s;
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(p.x - cw / 2, p.y - ch, cw, ch);
+        ctx.fillStyle = '#111';
+        ctx.font = 'bold ' + Math.max(10, Math.floor(14 * p.s)) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('МЕХ ' + Math.ceil(cr.hp), p.x, p.y - ch * 0.35);
+      }
+
+      // Отрисовка толпы зомби
+      for (let z = 0; z < zombies.length; z++) {
+        const zb = zombies[z];
+        const p = proj(zb.x, zb.z);
+        const r = 15 * p.s;
+        ctx.fillStyle = '#4d7c0f';
+        ctx.beginPath(); ctx.arc(p.x, p.y - r, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(p.x, p.y - r * 1.4, r * 0.55, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Отрисовка гигантского босса
       if (boss && state === 'PLAY') {
-        const bdz = boss.z - dist;
-        if (bdz > 0 && bdz < 1700) {
-          const bp = proj(0, bdz), br = 54 * bp.s;
-          ctx.fillStyle = '#dc2626';
-          ctx.fillRect(bp.x - br, bp.y - br * 2, br * 2, br * 2);
-        }
+        const bp = proj(boss.x, boss.z);
+        const bw = 96 * bp.s, bh = 120 * bp.s;
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(bp.x - bw / 2, bp.y - bh, bw, bh);
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillRect(bp.x - bw * 0.3, bp.y - bh * 0.85, bw * 0.6, bh * 0.25);
       }
 
-      ctx.fillStyle = '#facc15';
+      // Отрисовка трассирующих выстрелов
       for (let i = 0; i < bullets.length; i++) {
-        const bp = proj(bullets[i].x, bullets[i].z);
-        ctx.beginPath(); ctx.arc(bp.x, bp.y - 12 * bp.s, 4 * bp.s, 0, Math.PI * 2); ctx.fill();
+        const b = bullets[i];
+        const bp = proj(b.x, b.z);
+        ctx.fillStyle = b.mech ? '#f97316' : '#38bdf8';
+        ctx.fillRect(bp.x - 3 * bp.s, bp.y - 24 * bp.s, 6 * bp.s, 18 * bp.s);
       }
 
-      const pp = proj(playerX, 0);
-      const showUnits = Math.min(25, Math.max(1, squad));
-      for (let i = 0; i < showUnits; i++) {
-        const ang = i * 2.4, rad = Math.sqrt(i) * 7;
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.arc(pp.x + Math.cos(ang) * rad, pp.y - 12 + Math.sin(ang) * (rad * 0.5), 7, 0, Math.PI * 2); ctx.fill();
+      // Частицы взрывов
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt; pt.z += pt.vz * dt; pt.life -= dt;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        const pp = proj(pt.x, pt.z);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pp.x, pp.y - 12 * pp.s, 5 * pp.s, 5 * pp.s);
       }
+
+      // Отрисовка отряда бойцов на рубеже
+      const pp = proj(playerX, 0);
+      const showUnits = Math.min(28, Math.max(1, squad));
+      for (let i = 0; i < showUnits; i++) {
+        const row = Math.floor(i / 6);
+        const col = (i % 6) - 2.5;
+        const ux = pp.x + col * 13;
+        const uy = pp.y - 10 + row * 9;
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath(); ctx.arc(ux, uy, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(ux - 2, uy - 9, 4, 6);
+      }
+
+      // Если активен Мех-боец
+      if (mechTimer > 0) {
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(pp.x - 36, pp.y - 34, 22, 30);
+      }
+
+      // Счетчик живых бойцов над отрядом
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 16px sans-serif';
+      ctx.font = '900 18px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(squad, pp.x, pp.y - 36);
+      ctx.fillText('👥 ' + squad, pp.x, pp.y - 38);
 
       requestAnimationFrame(loop);
     }
