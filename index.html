@@ -53,7 +53,269 @@
     <button class="btn-main btn-play" id="next-btn">ДАЛЬШЕ</button>
   </div>
 </div>
+  <script>
+    window.onerror = function(m, u, l) { alert('Ошибка в строке ' + l + ': ' + m); };
+  </script>
+  <script>
+    let ysdk = null;
+    if (typeof YaGames !== 'undefined') {
+      YaGames.init().then(function(s) {
+        ysdk = s;
+        if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
+      }).catch(function() {});
+    }
 
-<script src="game.js"></script>
+    function showAd(cb) {
+      if (ysdk && ysdk.adv) {
+        ysdk.adv.showRewardedVideo({ callbacks: { onRewarded: cb, onError: cb } });
+      } else { cb(); }
+    }
+
+    const Save = {
+      coins: Number(localStorage.getItem('st_coins')) || 0,
+      level: Number(localStorage.getItem('st_level')) || 1,
+      squadLvl: Number(localStorage.getItem('st_squad')) || 1,
+      dmgLvl: Number(localStorage.getItem('st_dmg')) || 1,
+      write: function() {
+        localStorage.setItem('st_coins', this.coins);
+        localStorage.setItem('st_level', this.level);
+        localStorage.setItem('st_squad', this.squadLvl);
+        localStorage.setItem('st_dmg', this.dmgLvl);
+      }
+    };
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    let W = 360, H = 640;
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let state = 'MENU', adBoost = false, squad = 1, dmg = 10;
+    let playerX = 0, targetX = 0, dist = 0, levelLen = 1800;
+    let bullets = [], entities = [], boss = null, shootTimer = 0;
+
+    function squadCost() { return Math.floor(50 * Math.pow(1.45, Save.squadLvl - 1)); }
+    function dmgCost() { return Math.floor(50 * Math.pow(1.45, Save.dmgLvl - 1)); }
+
+    function updateUI() {
+      document.getElementById('ui-lvl').textContent = Save.level;
+      document.getElementById('ui-coins').textContent = Save.coins;
+      document.getElementById('val-squad').textContent = Save.squadLvl + ' боец';
+      document.getElementById('cost-squad').textContent = '🪙 ' + squadCost();
+      document.getElementById('val-dmg').textContent = 'Ур. ' + Save.dmgLvl;
+      document.getElementById('cost-dmg').textContent = '🪙 ' + dmgCost();
+      document.getElementById('btn-ad').textContent = adBoost ? '✅ БОНУС +50% АКТИВЕН' : '🎬 +50% К ОТРЯДУ (РЕКЛАМА)';
+    }
+
+    let dragging = false, lastTouchX = 0;
+    window.addEventListener('pointerdown', function(e) { dragging = true; lastTouchX = e.clientX; });
+    window.addEventListener('pointermove', function(e) {
+      if (!dragging || state !== 'PLAY') return;
+      targetX = Math.max(-0.85, Math.min(0.85, targetX + (e.clientX - lastTouchX) / (W * 0.35)));
+      lastTouchX = e.clientX;
+    });
+    window.addEventListener('pointerup', function() { dragging = false; });
+
+    function startLevel() {
+      state = 'PLAY'; dist = 0; playerX = 0; targetX = 0;
+      bullets = []; entities = [];
+      squad = adBoost ? Math.ceil(Save.squadLvl * 1.5) : Save.squadLvl;
+      adBoost = false;
+      dmg = 10 + (Save.dmgLvl - 1) * 6;
+      const scale = Math.pow(1.3, Save.level - 1);
+
+      for (let r = 1; r <= 6; r++) {
+        const z = r * 260;
+        const good = Math.random() > 0.4;
+        entities.push({ type: 'GATE', z: z, x: -0.45, w: 0.42, op: good ? '+' : '-', val: good ? 3 + Save.level : 2 + Save.level, passed: false });
+        entities.push({ type: 'GATE', z: z, x: 0.45, w: 0.42, op: !good ? 'x' : '-', val: !good ? 2 : 2 + Save.level, passed: false });
+        if (r % 2 === 0) {
+          entities.push({ type: 'ENEMY', z: z + 130, x: (Math.random() - 0.5) * 1.1, hp: Math.floor(40 * scale), passed: false });
+        }
+      }
+      const bossHp = Math.floor(220 * scale);
+      boss = { z: levelLen, hp: bossHp, maxHp: bossHp };
+      document.getElementById('boss-hud').classList.remove('hidden');
+      updateBossHUD();
+      updateUI();
+    }
+
+    function updateBossHUD() {
+      if (!boss) return;
+      document.getElementById('boss-fill').style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + '%';
+      document.getElementById('boss-txt').textContent = 'БОСС: ' + Math.max(0, Math.ceil(boss.hp));
+    }
+
+    function finishLevel(win) {
+      state = 'END';
+      document.getElementById('boss-hud').classList.add('hidden');
+      if (win) {
+        const rew = Math.floor(85 * Math.pow(1.25, Save.level - 1));
+        Save.coins += rew; Save.level++; Save.write();
+        document.getElementById('end-title').textContent = 'БОСС ПОВЕРЖЕН!';
+        document.getElementById('end-title').style.color = '#10b981';
+        document.getElementById('end-reward').textContent = 'Награда: +' + rew + ' 🪙';
+      } else {
+        Save.coins += 20; Save.write();
+        document.getElementById('end-title').textContent = 'ОТРЯД РАЗБИТ';
+        document.getElementById('end-title').style.color = '#ef4444';
+        document.getElementById('end-reward').textContent = 'Утешительный приз: +20 🪙';
+      }
+      updateUI();
+      document.getElementById('end-screen').classList.remove('hidden');
+      if (ysdk && ysdk.adv) ysdk.adv.showFullscreenAdv();
+    }
+
+    function proj(x, zRel) {
+      const p = 320 / (zRel + 320);
+      return { x: W / 2 + x * (W * 0.42) * p, y: H * 0.25 + (H * 0.62) * p, s: p };
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      ctx.fillStyle = '#131722';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#1e2536';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.35, H * 0.25); ctx.lineTo(W * 0.65, H * 0.25);
+      ctx.lineTo(W * 0.96, H * 0.88); ctx.lineTo(W * 0.04, H * 0.88);
+      ctx.fill();
+
+      if (state === 'PLAY') {
+        dist += 210 * dt;
+        playerX += (targetX - playerX) * 12 * dt;
+
+        shootTimer -= dt;
+        if (shootTimer <= 0) {
+          shootTimer = 0.22;
+          const streams = Math.min(5, Math.ceil(squad / 4));
+          for (let s = 0; s < streams; s++) {
+            bullets.push({ x: playerX + (s - (streams - 1) / 2) * 0.08, z: 0, dmg: dmg * (squad / streams) });
+          }
+        }
+
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i];
+          b.z += 950 * dt;
+          let hit = false;
+          for (let j = 0; j < entities.length; j++) {
+            const ent = entities[j];
+            if (!ent.passed && ent.type === 'ENEMY' && Math.abs(b.z - (ent.z - dist)) < 35 && Math.abs(b.x - ent.x) < 0.25) {
+              ent.hp -= b.dmg; hit = true;
+              if (ent.hp <= 0) ent.passed = true;
+              break;
+            }
+          }
+          if (!hit && boss && b.z >= (boss.z - dist) - 30) {
+            boss.hp -= b.dmg; hit = true; updateBossHUD();
+            if (boss.hp <= 0) { finishLevel(true); break; }
+          }
+          if (hit || b.z > 1600) bullets.splice(i, 1);
+        }
+
+        for (let j = 0; j < entities.length; j++) {
+          const ent = entities[j];
+          if (ent.passed) continue;
+          if (ent.z - dist <= 10) {
+            ent.passed = true;
+            if (ent.type === 'GATE' && Math.abs(playerX - ent.x) < ent.w) {
+              if (ent.op === '+') squad += ent.val;
+              if (ent.op === 'x') squad *= ent.val;
+              if (ent.op === '-') squad -= ent.val;
+              squad = Math.floor(squad);
+              if (squad <= 0) finishLevel(false);
+            } else if (ent.type === 'ENEMY' && Math.abs(playerX - ent.x) < 0.28) {
+              squad -= Math.ceil(ent.hp / 15);
+              if (squad <= 0) finishLevel(false);
+            }
+          }
+        }
+        if (state === 'PLAY' && boss && boss.z - dist <= 30) finishLevel(false);
+      }
+
+      for (let j = 0; j < entities.length; j++) {
+        const ent = entities[j];
+        if (ent.passed) continue;
+        const dz = ent.z - dist;
+        if (dz < 0 || dz > 1600) continue;
+        const p = proj(ent.x, dz);
+        if (ent.type === 'GATE') {
+          const gw = W * 0.36 * p.s, gh = 56 * p.s;
+          ctx.fillStyle = ent.op === '-' ? 'rgba(239,68,68,0.75)' : 'rgba(59,130,246,0.75)';
+          ctx.fillRect(p.x - gw / 2, p.y - gh, gw, gh);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold ' + Math.max(12, Math.floor(20 * p.s)) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ent.op + ent.val, p.x, p.y - gh * 0.35);
+        } else if (ent.type === 'ENEMY') {
+          const r = 24 * p.s;
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(p.x, p.y - r, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold ' + Math.max(10, Math.floor(13 * p.s)) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(Math.ceil(ent.hp), p.x, p.y - r * 2.2);
+        }
+      }
+
+      if (boss && state === 'PLAY') {
+        const bdz = boss.z - dist;
+        if (bdz > 0 && bdz < 1700) {
+          const bp = proj(0, bdz), br = 54 * bp.s;
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(bp.x - br, bp.y - br * 2, br * 2, br * 2);
+        }
+      }
+
+      ctx.fillStyle = '#facc15';
+      for (let i = 0; i < bullets.length; i++) {
+        const bp = proj(bullets[i].x, bullets[i].z);
+        ctx.beginPath(); ctx.arc(bp.x, bp.y - 12 * bp.s, 4 * bp.s, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const pp = proj(playerX, 0);
+      const showUnits = Math.min(25, Math.max(1, squad));
+      for (let i = 0; i < showUnits; i++) {
+        const ang = i * 2.4, rad = Math.sqrt(i) * 7;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(pp.x + Math.cos(ang) * rad, pp.y - 12 + Math.sin(ang) * (rad * 0.5), 7, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(squad, pp.x, pp.y - 36);
+
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById('btn-play').onclick = function() {
+      document.getElementById('start-screen').classList.add('hidden');
+      startLevel();
+    };
+    document.getElementById('btn-next').onclick = function() {
+      document.getElementById('end-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      updateUI();
+    };
+    document.getElementById('btn-ad').onclick = function() {
+      if (!adBoost) showAd(function() { adBoost = true; updateUI(); });
+    };
+    document.getElementById('upg-squad').onclick = function() {
+      const c = squadCost();
+      if (Save.coins >= c) { Save.coins -= c; Save.squadLvl++; Save.write(); updateUI(); }
+    };
+    document.getElementById('upg-dmg').onclick = function() {
+      const c = dmgCost();
+      if (Save.coins >= c) { Save.coins -= c; Save.dmgLvl++; Save.write(); updateUI(); }
+    };
+
+    updateUI();
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>
